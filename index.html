@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Gestão PCD Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f0f4f8; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+        .card { background: #fff; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); transition: 0.2s; }
+        .card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+        .btn-primary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 600; transition: 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245,87,108,0.3); }
+        .btn-secondary { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: #fff; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 600; transition: 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-secondary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79,172,254,0.3); }
+        .btn-success { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #fff; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 600; transition: 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(67,233,123,0.3); }
+        .btn-danger { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; border: none; padding: 6px 14px; border-radius: 8px; font-weight: 600; transition: 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+        .btn-danger:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(245,87,108,0.3); }
+        .btn-ghost { background: transparent; border: 1px solid #e2e8f0; padding: 8px 16px; border-radius: 10px; font-weight: 500; transition: 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-ghost:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .btn-whatsapp { background: #25D366; color: #fff; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 600; transition: 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,211,102,0.3); }
+
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .nav-tab { padding: 8px 18px; border-radius: 30px; font-weight: 500; color: rgba(255,255,255,0.7); transition: 0.2s; cursor: pointer; background: transparent; border: none; }
+        .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .nav-tab.active { color: #fff; background: rgba(255,255,255,0.2); }
+
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #1e293b; color: #fff; padding: 14px 24px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: translateY(100px); opacity: 0; transition: 0.4s cubic-bezier(0.34,1.56,0.64,1); z-index: 9999; display: flex; align-items: center; gap: 12px; font-weight: 500; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast-success { border-left: 6px solid #43e97b; }
+        .toast-error { border-left: 6px solid #f5576c; }
+        .toast-info { border-left: 6px solid #4facfe; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #fff; max-width: 90%; width: 700px; max-height: 90vh; border-radius: 24px; padding: 28px; box-shadow: 0 30px 80px rgba(0,0,0,0.2); overflow-y: auto; }
+        .modal-box pre { white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 14px; background: #f8fafc; padding: 16px; border-radius: 12px; max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; }
+
+        .form-input { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 0.95rem; transition: 0.2s; background: #fff; }
+        .form-input:focus { outline: none; border-color: #f5576c; box-shadow: 0 0 0 3px rgba(245,87,108,0.15); }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+
+        .table-modern { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .table-modern th { background: #f8fafc; padding: 12px 16px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        .table-modern td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .table-modern tr:hover td { background: #fafcff; }
+
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .peso-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; background: #eff6ff; border-radius: 8px; margin-bottom: 4px; }
+        .peso-item .btn-excluir-peso { color: #ef4444; cursor: pointer; font-size: 0.8rem; padding: 0 4px; transition: 0.2s; }
+        .peso-item .btn-excluir-peso:hover { transform: scale(1.2); }
+
+        .search-box { position: relative; }
+        .search-box input { padding-left: 36px; }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo svg { width: 36px; height: 36px; }
+
+        .checklist-item { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; transition: 0.2s; margin-bottom: 6px; }
+        .checklist-item:hover { border-color: #cbd5e1; background: #fafcff; }
+        .checklist-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: #f5576c; cursor: pointer; }
+        .checklist-item label { flex: 1; font-size: 0.9rem; cursor: pointer; }
+        .checklist-item .status { font-size: 0.7rem; color: #94a3b8; font-weight: 500; }
+
+        @media (max-width: 640px) {
+            .modal-box { padding: 16px; width: 95%; }
+            .table-modern { font-size: 0.8rem; }
+            .table-modern th, .table-modern td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal de Relatório -->
+    <div id="modalRelatorio" class="modal-overlay">
+        <div class="modal-box">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">📄 Pré-visualização</h3>
+                <button onclick="fecharModal()" class="text-2xl text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <div id="conteudoRelatorio"><pre>Carregando...</pre></div>
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="enviarRelatorioWhatsApp()" class="btn-whatsapp flex-1 justify-center"><i class="fa fa-whatsapp"></i> Enviar WhatsApp</button>
+                <button onclick="baixarRelatorioTXT()" class="btn-secondary flex-1 justify-center"><i class="fa fa-download"></i> Baixar .txt</button>
+                <button onclick="exportarCSV()" class="btn-success flex-1 justify-center"><i class="fa fa-file-excel-o"></i> Exportar CSV</button>
+                <button onclick="fecharModal()" class="btn-ghost">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar com Logo -->
+    <nav class="bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto flex flex-wrap justify-between items-center">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9-4-18-3 9H2" />
+                    <circle cx="12" cy="12" r="2" />
+                </svg>
+                <h1 class="text-2xl font-bold">Gestão PCD Pro</h1>
+            </div>
+            <button id="menuBtn" class="md:hidden text-2xl p-2"><i class="fa fa-bars"></i></button>
+            <ul id="menuNav" class="hidden md:flex gap-1 font-medium">
+                <li><button data-page="inicio" class="nav-tab active">Início</button></li>
+                <li><button data-page="cadastros" class="nav-tab">📋 Cadastros</button></li>
+                <li><button data-page="saude" class="nav-tab">Saúde</button></li>
+                <li><button data-page="medicamentos" class="nav-tab">💊 Meds</button></li>
+                <li><button data-page="atividades" class="nav-tab">Atividades</button></li>
+                <li><button data-page="cuidados" class="nav-tab">Cuidados</button></li>
+                <li><button data-page="agendamentos" class="nav-tab">📅 Agenda</button></li>
+                <li><button data-page="registros" class="nav-tab">Registros</button></li>
+                <li><button data-page="relatorios" class="nav-tab">Relatórios</button></li>
+            </ul>
+        </div>
+        <div id="menuMobile" class="hidden md:hidden bg-white/10 backdrop-blur-sm mt-2 rounded-2xl p-3">
+            <ul class="flex flex-col gap-2">
+                <li><button data-page="inicio" class="nav-tab block w-full text-left">Início</button></li>
+                <li><button data-page="cadastros" class="nav-tab block w-full text-left">📋 Cadastros</button></li>
+                <li><button data-page="saude" class="nav-tab block w-full text-left">Saúde</button></li>
+                <li><button data-page="medicamentos" class="nav-tab block w-full text-left">💊 Medicamentos</button></li>
+                <li><button data-page="atividades" class="nav-tab block w-full text-left">Atividades</button></li>
+                <li><button data-page="cuidados" class="nav-tab block w-full text-left">Cuidados</button></li>
+                <li><button data-page="agendamentos" class="nav-tab block w-full text-left">📅 Agenda</button></li>
+                <li><button data-page="registros" class="nav-tab block w-full text-left">Registros</button></li>
+                <li><button data-page="relatorios" class="nav-tab block w-full text-left">Relatórios</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 py-8">
+
+        <!-- ========== INÍCIO ========== -->
+        <section id="inicio" class="section active">
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">📊 Painel Principal</h2>
+                <div class="flex gap-2">
+                    <button onclick="gerarRelatorioComPrevia('inicio')" class="btn-secondary"><i class="fa fa-file-text-o"></i> Resumo</button>
+                    <button onclick="compartilharWhatsApp('inicio')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="card p-5 border-l-8 border-pink-500"><div class="text-pink-500 text-3xl font-bold" id="qtdPacientes">0</div><div class="text-gray-600 text-sm">Pacientes</div></div>
+                        <div class="card p-5 border-l-8 border-blue-500"><div class="text-blue-500 text-3xl font-bold" id="qtdCuidadores">0</div><div class="text-gray-600 text-sm">Cuidadores</div></div>
+                        <div class="card p-5 border-l-8 border-amber-500"><div class="text-amber-500 text-3xl font-bold" id="qtdFeridas">0</div><div class="text-gray-600 text-sm">Feridas</div></div>
+                        <div class="card p-5 border-l-8 border-purple-500"><div class="text-purple-500 text-3xl font-bold" id="qtdFraldas">0</div><div class="text-gray-600 text-sm">Fraldas</div></div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2 mb-4"><i class="fa fa-calendar text-pink-500"></i> Resumo de Hoje</h3>
+                        <div id="resumoHoje" class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div class="bg-blue-50 p-3 rounded-xl"><span class="font-semibold">🍽️ Alimentação:</span> <span id="resumoAlimentacao">0</span></div>
+                            <div class="bg-green-50 p-3 rounded-xl"><span class="font-semibold">🏋️ Exercícios:</span> <span id="resumoExercicios">0</span></div>
+                            <div class="bg-purple-50 p-3 rounded-xl"><span class="font-semibold">🛌 Cuidados:</span> <span id="resumoCuidados">0</span></div>
+                            <div class="bg-red-50 p-3 rounded-xl"><span class="font-semibold">💊 Medicamentos:</span> <span id="resumoMedicamentos">0</span></div>
+                        </div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2 mb-4"><i class="fa fa-clock-o text-pink-500"></i> Últimos Atendimentos</h3>
+                        <div id="ultimosRegistros" class="space-y-3 max-h-48 overflow-y-auto scrollbar-thin"><p class="text-gray-400 text-sm">Nenhum registro ainda</p></div>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="card p-6">
+                        <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2 mb-4"><i class="fa fa-smile-o text-pink-500"></i> Humor & Necessidades (hoje)</h3>
+                        <div id="resumoDiario" class="text-sm space-y-2"><p class="text-gray-400">Nenhum dado registrado hoje.</p></div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2 mb-4"><i class="fa fa-calendar text-pink-500"></i> Plantões do Dia</h3>
+                        <div id="plantaoHoje" class="text-sm space-y-2"><p class="text-gray-400">Carregando...</p></div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2 mb-4"><i class="fa fa-users text-pink-500"></i> Resumo Cadastros</h3>
+                        <div class="text-sm space-y-1">
+                            <div><span class="font-semibold">Pacientes:</span> <span id="resumoPacientes">0</span></div>
+                            <div><span class="font-semibold">Cuidadores:</span> <span id="resumoCuidadores">0</span></div>
+                            <div><span class="font-semibold">PCD:</span> <span id="resumoPCD">0</span></div>
+                            <div><span class="font-semibold">Idosos:</span> <span id="resumoIdosos">0</span></div>
+                            <div><span class="font-semibold">Cadeirantes:</span> <span id="resumoCadeirantes">0</span></div>
+                        </div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2 mb-4"><i class="fa fa-calendar-check-o text-pink-500"></i> Próximas Consultas</h3>
+                        <div id="proximasConsultas" class="text-sm space-y-2"><p class="text-gray-400">Nenhuma consulta agendada.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== CADASTROS ========== -->
+        <section id="cadastros" class="section">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Pacientes -->
+                <div class="card p-6">
+                    <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+                        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa fa-user-md text-pink-500"></i> Pacientes</h2>
+                        <button id="btnNovoPaciente" class="btn-primary"><i class="fa fa-plus"></i> Novo</button>
+                    </div>
+                    <div id="formPaciente" class="hidden bg-gray-50 p-4 rounded-2xl mb-4 border border-pink-200">
+                        <h3 class="font-semibold text-pink-600 mb-3">Dados do Paciente</h3>
+                        <form id="formCadPaciente" class="grid grid-cols-1 gap-3">
+                            <input type="hidden" id="idPaciente">
+                            <div><label class="form-label">Nome *</label><input type="text" id="nome" class="form-input" required></div>
+                            <div><label class="form-label">Nascimento *</label><input type="date" id="nascimento" class="form-input" required></div>
+                            <div><label class="form-label">Tipo *</label><select id="tipo" class="form-input" required><option value="">Selecione</option><option>PCD</option><option>Idoso</option><option>Cadeirante</option><option>PCD Cadeirante</option></select></div>
+                            <div><label class="form-label">Deficiência *</label><select id="deficiencia" class="form-input" required><option value="">Selecione</option><option>Física</option><option>Auditiva</option><option>Visual</option><option>Intelectual</option><option>Múltipla</option><option>Nenhuma</option></select></div>
+                            <div><label class="form-label">Dependência *</label><select id="dependencia" class="form-input" required><option value="">Selecione</option><option>Autônomo</option><option>Parcial</option><option>Total</option></select></div>
+                            <div><label class="form-label">Cuidador Responsável</label><select id="cuidadorSelect" class="form-input"><option value="">Nenhum</option></select></div>
+                            <div><label class="form-label">Peso (kg)</label><input type="number" step="0.1" id="peso" class="form-input"></div>
+                            <div><label class="form-label">Evolução da Massa</label><select id="massaMuscular" class="form-input"><option value="Não informado">Não informado</option><option value="Estável">Estável</option><option value="Ganho">Ganho</option><option value="Perda">Perda</option></select></div>
+                            <div><label class="form-label">Obs. Massa</label><input type="text" id="massaObs" class="form-input"></div>
+                            <div class="border-t pt-2"><p class="font-medium text-sm text-gray-700">📏 Medidas (cm)</p></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="form-label">Abdômen</label><input type="number" step="0.1" id="abdomen" class="form-input"></div>
+                                <div><label class="form-label">Braço</label><input type="number" step="0.1" id="braco" class="form-input"></div>
+                                <div><label class="form-label">Antebraço</label><input type="number" step="0.1" id="antebraco" class="form-input"></div>
+                                <div><label class="form-label">Coxa</label><input type="number" step="0.1" id="coxa" class="form-input"></div>
+                                <div><label class="form-label">Panturrilha</label><input type="number" step="0.1" id="panturrilha" class="form-input"></div>
+                                <div><label class="form-label">Outras (nome)</label><input type="text" id="outrasNome" class="form-input"></div>
+                                <div><label class="form-label">Valor (cm)</label><input type="number" step="0.1" id="outrasValor" class="form-input"></div>
+                            </div>
+                            <div><label class="form-label">Usa Fraldas?</label><select id="usoFraldas" class="form-input"><option>Não</option><option>Sim - Diurno</option><option>Sim - Noturno</option><option>Sim - Diurno e Noturno</option></select></div>
+                            <div><label class="form-label">Possui Feridas?</label><select id="temFeridas" class="form-input"><option>Não</option><option>Sim</option></select></div>
+                            <div><label class="form-label">Patologias</label><input type="text" id="patologias" class="form-input"></div>
+                            <div><label class="form-label">Humor padrão</label><select id="humorPadrao" class="form-input"><option value="neutro">😐 Neutro</option><option value="alegre">😊 Alegre</option><option value="triste">😢 Triste</option><option value="irritado">😠 Irritado</option><option value="ansioso">😰 Ansioso</option></select></div>
+                            <div><label class="form-label">Cuidados Diários/Semanais</label><textarea id="cuidadosTexto" rows="2" class="form-input"></textarea></div>
+                            <div><label class="form-label">Observações</label><textarea id="observacoes" rows="2" class="form-input"></textarea></div>
+                            <div class="flex gap-3 mt-2">
+                                <button type="submit" class="btn-success"><i class="fa fa-save"></i> Salvar</button>
+                                <button type="button" id="btnCancelarPaciente" class="btn-ghost">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="search-box mb-3"><i class="fa fa-search"></i><input type="text" id="buscaPaciente" placeholder="Buscar paciente..." class="form-input"></div>
+                    <div class="overflow-x-auto">
+                        <table class="table-modern text-sm">
+                            <thead><tr><th>Nome</th><th>Tipo</th><th>Deficiência</th><th>Cuidador</th><th class="text-center">Ações</th></tr></thead>
+                            <tbody id="listaPacientes"><tr><td colspan="5" class="text-center text-gray-400 py-4">Nenhum paciente cadastrado</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Cuidadores -->
+                <div class="card p-6">
+                    <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+                        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa fa-user-plus text-blue-500"></i> Cuidadores</h2>
+                        <button id="btnNovoCuidador" class="btn-secondary"><i class="fa fa-plus"></i> Novo</button>
+                    </div>
+                    <div id="formCuidador" class="hidden bg-gray-50 p-4 rounded-2xl mb-4 border border-blue-200">
+                        <h3 class="font-semibold text-blue-600 mb-3">Dados do Cuidador</h3>
+                        <form id="formCadCuidador" class="grid grid-cols-1 gap-3">
+                            <input type="hidden" id="idCuidador">
+                            <div><label class="form-label">Nome *</label><input type="text" id="nomeCuidador" class="form-input" required></div>
+                            <div><label class="form-label">Contato *</label><input type="tel" id="contatoCuidador" class="form-input" required></div>
+                            <div><label class="form-label">Turno</label><select id="turnoCuidador" class="form-input"><option value="">Selecione</option><option>Matutino (06h-12h)</option><option>Vespertino (12h-18h)</option><option>Noturno (18h-06h)</option><option>Integral (24h)</option></select></div>
+                            <div><label class="form-label">Horário</label><input type="text" id="horarioCuidador" placeholder="Ex: 07:00 - 19:00" class="form-input"></div>
+                            <div><label class="form-label">Especialidade</label><select id="especialidadeCuidador" class="form-input"><option value="">Selecione</option><option>Cuidador de Idosos</option><option>Cuidador de PCD</option><option>Enfermeiro</option><option>Fisioterapeuta</option><option>Auxiliar de Saúde</option></select></div>
+                            <div><label class="form-label">Observações</label><textarea id="obsCuidador" rows="2" class="form-input"></textarea></div>
+                            <div class="flex gap-3 mt-2">
+                                <button type="submit" class="btn-success"><i class="fa fa-save"></i> Salvar</button>
+                                <button type="button" id="btnCancelarCuidador" class="btn-ghost">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="search-box mb-3"><i class="fa fa-search"></i><input type="text" id="buscaCuidador" placeholder="Buscar cuidador..." class="form-input"></div>
+                    <div class="overflow-x-auto">
+                        <table class="table-modern text-sm">
+                            <thead><tr><th>Nome</th><th>Contato</th><th>Turno</th><th>Especialidade</th><th class="text-center">Ações</th></tr></thead>
+                            <tbody id="listaCuidadores"><tr><td colspan="5" class="text-center text-gray-400 py-4">Nenhum cuidador cadastrado</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== SAÚDE ========== -->
+        <section id="saude" class="section">
+            <div class="card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">🩺 Acompanhamento de Saúde</h2>
+                    <div class="flex gap-2">
+                        <button onclick="gerarRelatorioComPrevia('saude')" class="btn-secondary"><i class="fa fa-file-text-o"></i> Relatório</button>
+                        <button onclick="compartilharWhatsApp('saude')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="form-label">Selecione o Paciente</label>
+                    <select id="pacienteSaude" class="form-input"><option value="">Escolha um paciente</option></select>
+                </div>
+                <div id="dadosSaude" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Peso -->
+                    <div class="bg-blue-50 p-5 rounded-2xl border border-blue-100">
+                        <h3 class="font-semibold text-blue-700 mb-3 flex items-center gap-2"><i class="fa fa-balance-scale"></i> Peso</h3>
+                        <div class="flex gap-2 mb-3"><input type="number" step="0.1" id="novoPeso" placeholder="Peso (kg)" class="form-input flex-1"><button id="addPeso" class="btn-secondary"><i class="fa fa-plus"></i></button></div>
+                        <div id="historicoPeso" class="text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <!-- Massa -->
+                    <div class="bg-green-50 p-5 rounded-2xl border border-green-100">
+                        <h3 class="font-semibold text-green-700 mb-3 flex items-center gap-2"><i class="fa fa-heart-o"></i> Massa Muscular</h3>
+                        <div class="mb-3"><label class="block text-xs font-medium text-gray-600">Evolução</label><select id="selectMassa" class="form-input"><option value="Não informado">Não informado</option><option value="Estável">Estável</option><option value="Ganho">Ganho</option><option value="Perda">Perda</option></select></div>
+                        <textarea id="registroMassa" class="form-input mb-3" rows="3" placeholder="Observações..."></textarea>
+                        <button id="salvarMassa" class="btn-success"><i class="fa fa-save"></i> Salvar</button>
+                        <div id="historicoMassa" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <!-- Medidas -->
+                    <div class="bg-teal-50 p-5 rounded-2xl border border-teal-100 md:col-span-2">
+                        <h3 class="font-semibold text-teal-700 mb-3 flex items-center gap-2"><i class="fa fa-arrows-h"></i> Medidas Corporais (cm)</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <div><label class="block text-xs">Abdômen</label><input type="number" step="0.1" id="medidaAbdomen" class="form-input"></div>
+                            <div><label class="block text-xs">Braço</label><input type="number" step="0.1" id="medidaBraco" class="form-input"></div>
+                            <div><label class="block text-xs">Antebraço</label><input type="number" step="0.1" id="medidaAntebraco" class="form-input"></div>
+                            <div><label class="block text-xs">Coxa</label><input type="number" step="0.1" id="medidaCoxa" class="form-input"></div>
+                            <div><label class="block text-xs">Panturrilha</label><input type="number" step="0.1" id="medidaPanturrilha" class="form-input"></div>
+                            <div><label class="block text-xs">Outras</label><input type="text" id="medidaOutrasNome" placeholder="Nome" class="form-input"><input type="number" step="0.1" id="medidaOutrasValor" placeholder="Valor" class="form-input mt-1"></div>
+                        </div>
+                        <button id="salvarMedidas" class="btn-primary mt-3"><i class="fa fa-save"></i> Salvar Medidas</button>
+                        <div id="historicoMedidas" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                        <div class="mt-4 p-3 bg-teal-100 rounded-xl"><p class="font-medium text-teal-800">📊 Comparativo Mensal</p><div id="comparativoMensal" class="text-xs mt-2 text-teal-900">Registre medidas para ver o comparativo.</div></div>
+                    </div>
+                    <!-- Feridas -->
+                    <div class="bg-amber-50 p-5 rounded-2xl border border-amber-100 md:col-span-2">
+                        <h3 class="font-semibold text-amber-700 mb-3 flex items-center gap-2"><i class="fa fa-medkit"></i> Controle de Feridas</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                            <input type="text" id="feridaLocal" placeholder="Local" class="form-input">
+                            <input type="text" id="feridaTamanho" placeholder="Tamanho (cm)" class="form-input">
+                            <select id="feridaEstagio" class="form-input"><option value="">Estágio</option><option>I - Eritema</option><option>II - Bolha</option><option>III - Perda tecidual superficial</option><option>IV - Perda tecidual profunda</option></select>
+                        </div>
+                        <textarea id="registroFeridas" class="form-input mb-3" rows="3" placeholder="Evolução, curativos..."></textarea>
+                        <button id="salvarFeridas" class="btn-warning" style="background:linear-gradient(135deg,#f6d365,#fda085);color:#fff;border:none;padding:10px 20px;border-radius:12px;font-weight:600;transition:0.2s;cursor:pointer;"><i class="fa fa-save"></i> Salvar</button>
+                        <div id="historicoFeridas" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <!-- Fraldas -->
+                    <div class="bg-purple-50 p-5 rounded-2xl border border-purple-100">
+                        <h3 class="font-semibold text-purple-700 mb-3 flex items-center gap-2"><i class="fa fa-hand-paper-o"></i> Fraldas</h3>
+                        <textarea id="registroFraldas" class="form-input mb-3" rows="3" placeholder="Frequência, cuidados..."></textarea>
+                        <button id="salvarFraldas" class="btn-secondary"><i class="fa fa-save"></i> Salvar</button>
+                    </div>
+                    <!-- Necessidades -->
+                    <div class="bg-pink-50 p-5 rounded-2xl border border-pink-100">
+                        <h3 class="font-semibold text-pink-700 mb-3 flex items-center gap-2"><i class="fa fa-tint"></i> Necessidades</h3>
+                        <div class="flex gap-3 mb-3 flex-wrap">
+                            <button class="btn-need px-4 py-2 bg-white border border-gray-300 rounded-xl text-sm hover:border-pink-400" data-need="evacuacao">💩 Evacuação</button>
+                            <button class="btn-need px-4 py-2 bg-white border border-gray-300 rounded-xl text-sm hover:border-pink-400" data-need="miccao">💧 Micção</button>
+                            <button class="btn-need px-4 py-2 bg-white border border-gray-300 rounded-xl text-sm hover:border-pink-400" data-need="ambos">Ambos</button>
+                        </div>
+                        <div id="historicoNecessidades" class="text-sm space-y-1 max-h-24 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <!-- Humor -->
+                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100">
+                        <h3 class="font-semibold text-indigo-700 mb-3 flex items-center gap-2"><i class="fa fa-smile-o"></i> Humor</h3>
+                        <div class="mood-selector flex gap-2 mb-3 flex-wrap">
+                            <button class="mood-btn text-2xl p-2 bg-white rounded-full border-2 border-transparent hover:border-indigo-400 transition" data-mood="alegre">😊</button>
+                            <button class="mood-btn text-2xl p-2 bg-white rounded-full border-2 border-transparent hover:border-indigo-400 transition" data-mood="neutro">😐</button>
+                            <button class="mood-btn text-2xl p-2 bg-white rounded-full border-2 border-transparent hover:border-indigo-400 transition" data-mood="triste">😢</button>
+                            <button class="mood-btn text-2xl p-2 bg-white rounded-full border-2 border-transparent hover:border-indigo-400 transition" data-mood="irritado">😠</button>
+                            <button class="mood-btn text-2xl p-2 bg-white rounded-full border-2 border-transparent hover:border-indigo-400 transition" data-mood="ansioso">😰</button>
+                        </div>
+                        <div id="historicoHumor" class="text-sm space-y-1 max-h-24 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <!-- Sinais Vitais -->
+                    <div class="bg-red-50 p-5 rounded-2xl border border-red-100 md:col-span-2">
+                        <h3 class="font-semibold text-red-700 mb-3 flex items-center gap-2"><i class="fa fa-heart"></i> Sinais Vitais</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div><label class="block text-xs">Pressão (mmHg)</label><input type="text" id="pressao" placeholder="120/80" class="form-input"></div>
+                            <div><label class="block text-xs">Temperatura (°C)</label><input type="number" step="0.1" id="temperatura" placeholder="36.5" class="form-input"></div>
+                            <div><label class="block text-xs">Freq. Cardíaca (bpm)</label><input type="number" id="freqCardiaca" placeholder="72" class="form-input"></div>
+                            <div><label class="block text-xs">Saturação (%)</label><input type="number" id="saturacao" placeholder="98" class="form-input"></div>
+                            <div><label class="block text-xs">Glicemia (mg/dL)</label><input type="number" id="glicemia" placeholder="110" class="form-input"></div>
+                            <div><label class="block text-xs">Data/Hora</label><input type="datetime-local" id="vitalData" class="form-input"></div>
+                            <div class="md:col-span-2"><label class="block text-xs">Observações</label><input type="text" id="vitalObs" placeholder="Ex: Após medicação" class="form-input"></div>
+                        </div>
+                        <button id="salvarVital" class="btn-danger mt-3"><i class="fa fa-save"></i> Registrar Sinais</button>
+                        <div id="historicoVital" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== MEDICAMENTOS ========== -->
+        <section id="medicamentos" class="section">
+            <div class="card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">💊 Controle de Medicamentos</h2>
+                    <div class="flex gap-2">
+                        <button onclick="gerarRelatorioComPrevia('medicamentos')" class="btn-secondary"><i class="fa fa-file-text-o"></i> Relatório</button>
+                        <button onclick="compartilharWhatsApp('medicamentos')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="form-label">Paciente</label>
+                    <select id="pacienteMedicamentos" class="form-input"><option value="">Selecione</option></select>
+                </div>
+                <div id="dadosMedicamentos" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-5 rounded-2xl border border-blue-100 md:col-span-2">
+                        <h3 class="font-semibold text-blue-700 mb-3 flex items-center gap-2"><i class="fa fa-pills"></i> Novo Registro</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div><label class="block text-xs">Medicamento *</label><input type="text" id="medNome" class="form-input" placeholder="Nome"></div>
+                            <div><label class="block text-xs">Dosagem</label><input type="text" id="medDosagem" class="form-input" placeholder="Ex: 50mg"></div>
+                            <div><label class="block text-xs">Horário</label><input type="time" id="medHorario" class="form-input"></div>
+                            <div><label class="block text-xs">Via</label><select id="medVia" class="form-input"><option value="Oral">Oral</option><option value="Intravenosa">Intravenosa</option><option value="Intramuscular">Intramuscular</option><option value="Subcutânea">Subcutânea</option><option value="Tópica">Tópica</option><option value="Outra">Outra</option></select></div>
+                            <div><label class="block text-xs">Frequência</label><select id="medFrequencia" class="form-input"><option value="Única">Única</option><option value="Diário">Diário</option><option value="12/12h">12/12h</option><option value="8/8h">8/8h</option><option value="6/6h">6/6h</option></select></div>
+                            <div><label class="block text-xs">Data</label><input type="date" id="medData" class="form-input"></div>
+                        </div>
+                        <div class="mt-2"><label class="block text-xs">Observações</label><input type="text" id="medObs" class="form-input"></div>
+                        <button id="salvarMedicamento" class="btn-primary mt-3"><i class="fa fa-save"></i> Registrar</button>
+                    </div>
+                    <div class="md:col-span-2">
+                        <h3 class="font-semibold text-blue-700 mb-2">📋 Histórico</h3>
+                        <div id="historicoMedicamentos" class="text-sm space-y-1 max-h-48 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== ATIVIDADES ========== -->
+        <section id="atividades" class="section">
+            <div class="card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">🏃 Atividades Diárias</h2>
+                    <div class="flex gap-2">
+                        <button onclick="gerarRelatorioComPrevia('atividades')" class="btn-secondary"><i class="fa fa-file-text-o"></i> Relatório</button>
+                        <button onclick="compartilharWhatsApp('atividades')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="form-label">Paciente</label>
+                    <select id="pacienteAtividades" class="form-input"><option value="">Selecione</option></select>
+                </div>
+                <div id="dadosAtividades" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Alimentação -->
+                    <div class="bg-blue-50 p-5 rounded-2xl border border-blue-100">
+                        <h3 class="font-semibold text-blue-700 mb-3 flex items-center gap-2"><i class="fa fa-cutlery"></i> Alimentação</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs">Refeição</label><select id="refeicaoTipo" class="form-input"><option value="Café da manhã">Café da manhã</option><option value="Lanche da manhã">Lanche da manhã</option><option value="Almoço">Almoço</option><option value="Lanche da tarde">Lanche da tarde</option><option value="Jantar">Jantar</option><option value="Ceia">Ceia</option></select></div>
+                            <div><label class="block text-xs">Horário</label><input type="time" id="alimentacaoHora" class="form-input"></div>
+                            <div><label class="block text-xs">Observações</label><textarea id="alimentacaoObs" rows="2" class="form-input"></textarea></div>
+                            <button id="salvarAlimentacao" class="btn-primary"><i class="fa fa-save"></i> Registrar</button>
+                        </div>
+                        <div id="historicoAlimentacao" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <!-- Exercícios -->
+                    <div class="bg-green-50 p-5 rounded-2xl border border-green-100">
+                        <h3 class="font-semibold text-green-700 mb-3 flex items-center gap-2"><i class="fa fa-bicycle"></i> Exercícios</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs">Tipo</label><select id="exercicioTipo" class="form-input"><option value="Ficar em pé no espaldar">Ficar em pé no espaldar</option><option value="Caminhada assistida">Caminhada assistida</option><option value="Fisioterapia">Fisioterapia</option><option value="Alongamento">Alongamento</option><option value="Musculação leve">Musculação leve</option><option value="Outro">Outro</option></select></div>
+                            <div><label class="block text-xs">Horário</label><input type="time" id="exercicioHora" class="form-input"></div>
+                            <div><label class="block text-xs">Duração (min)</label><input type="number" id="exercicioDuracao" class="form-input"></div>
+                            <div><label class="block text-xs">Observações</label><textarea id="exercicioObs" rows="2" class="form-input"></textarea></div>
+                            <button id="salvarExercicio" class="btn-success"><i class="fa fa-save"></i> Registrar</button>
+                        </div>
+                        <div id="historicoExercicios" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <!-- Cuidados Realizados -->
+                    <div class="bg-purple-50 p-5 rounded-2xl border border-purple-100 md:col-span-2">
+                        <h3 class="font-semibold text-purple-700 mb-3 flex items-center gap-2"><i class="fa fa-check-square-o"></i> Cuidados Realizados</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div><label class="block text-xs">Tipo</label><select id="cuidadoTipo" class="form-input"><option value="Higiene pessoal">Higiene pessoal</option><option value="Troca de fralda">Troca de fralda</option><option value="Movimentação no leito">Movimentação no leito</option><option value="Transferência (cadeira/cama)">Transferência (cadeira/cama)</option><option value="Medicação">Medicação</option><option value="Curativo">Curativo</option><option value="Outro">Outro</option></select></div>
+                            <div><label class="block text-xs">Horário</label><input type="time" id="cuidadoHora" class="form-input"></div>
+                        </div>
+                        <div class="mt-2"><label class="block text-xs">Observações</label><textarea id="cuidadoObs" rows="2" class="form-input"></textarea></div>
+                        <button id="salvarCuidado" class="btn-secondary mt-2"><i class="fa fa-save"></i> Registrar</button>
+                        <div id="historicoCuidados" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== CUIDADOS ========== -->
+        <section id="cuidados" class="section">
+            <div class="card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">📋 Cuidados Específicos</h2>
+                    <div class="flex gap-2">
+                        <button onclick="gerarRelatorioComPrevia('cuidados')" class="btn-secondary"><i class="fa fa-file-text-o"></i> Relatório</button>
+                        <button onclick="compartilharWhatsApp('cuidados')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="form-label">Paciente</label>
+                    <select id="pacienteCuidadosEspecificos" class="form-input"><option value="">Selecione</option></select>
+                </div>
+                <div id="dadosCuidadosEspecificos" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-green-50 p-5 rounded-2xl border border-green-100 md:col-span-2">
+                        <h3 class="font-semibold text-green-700 mb-3 flex items-center gap-2"><i class="fa fa-check-circle"></i> Checklist Diário</h3>
+                        <div id="checklistDiario" class="space-y-2">
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="banho"><label>Banho / Higiene corporal</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="higiene_oral"><label>Higiene oral (escovação)</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="troca_decubito"><label>Troca de decúbito (a cada 2h)</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="movimentacao"><label>Movimentação / exercícios passivos</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="hidratacao"><label>Hidratação (água / líquidos)</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="alimentacao_assistida"><label>Alimentação assistida</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="estimulacao"><label>Estimulação cognitiva / social</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="medicacao"><label>Administração de medicamentos</label><span class="status">(diário)</span></div>
+                            <div class="checklist-item"><input type="checkbox" class="check-cuidado" data-id="feridas"><label>Verificação e curativo de feridas</label><span class="status">(diário)</span></div>
+                        </div>
+                        <button id="salvarChecklist" class="btn-success mt-3"><i class="fa fa-save"></i> Salvar Checklist de Hoje</button>
+                        <div id="historicoChecklist" class="mt-3 text-sm space-y-1 max-h-32 overflow-y-auto scrollbar-thin"></div>
+                    </div>
+                    <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200 md:col-span-2">
+                        <h3 class="font-semibold text-gray-800 mb-3">📝 Plano Individual de Cuidados</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="form-label">Rotina Diária</label><textarea id="rotinaDiaria" class="form-input" rows="6">07:00 - Higiene\n08:00 - Café\n10:00 - Medicamentos\n14:00 - Atividades\n17:00 - Troca de fralda\n19:00 - Jantar\n21:00 - Descanso</textarea></div>
+                            <div><label class="form-label">Cuidados Específicos</label><textarea id="cuidadosEspecificos" class="form-input" rows="6">• Prevenção de feridas\n• Troca de fraldas a cada 3h\n• Movimentação a cada 2h\n• Dieta orientada\n• Hidratação</textarea></div>
+                        </div>
+                        <button id="salvarPlanoCuidados" class="btn-primary mt-3"><i class="fa fa-save"></i> Salvar Plano</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== AGENDAMENTOS ========== -->
+        <section id="agendamentos" class="section">
+            <div class="card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">📅 Agendamento de Consultas</h2>
+                    <div class="flex gap-2">
+                        <button onclick="gerarRelatorioComPrevia('agendamentos')" class="btn-secondary"><i class="fa fa-file-text-o"></i> Relatório</button>
+                        <button onclick="compartilharWhatsApp('agendamentos')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                    </div>
+                </div>
+                <div class="bg-blue-50 p-5 rounded-2xl border border-blue-100 mb-6">
+                    <h3 class="font-semibold text-blue-700 mb-3 flex items-center gap-2"><i class="fa fa-plus-circle"></i> Nova Consulta</h3>
+                    <form id="formAgendamento" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input type="hidden" id="idAgendamento">
+                        <div><label class="form-label">Paciente *</label><select id="agendaPaciente" class="form-input" required><option value="">Selecione</option></select></div>
+                        <div><label class="form-label">Data *</label><input type="date" id="agendaData" class="form-input" required></div>
+                        <div><label class="form-label">Hora *</label><input type="time" id="agendaHora" class="form-input" required></div>
+                        <div><label class="form-label">Especialidade</label><select id="agendaEspecialidade" class="form-input"><option value="Consulta geral">Consulta geral</option><option value="Fisioterapia">Fisioterapia</option><option value="Psicologia">Psicologia</option><option value="Nutrição">Nutrição</option><option value="Fonoaudiologia">Fonoaudiologia</option><option value="Oftalmologia">Oftalmologia</option><option value="Odontologia">Odontologia</option><option value="Outra">Outra</option></select></div>
+                        <div><label class="form-label">Profissional</label><input type="text" id="agendaProfissional" class="form-input" placeholder="Nome do profissional"></div>
+                        <div class="md:col-span-3"><label class="form-label">Observações</label><textarea id="agendaObs" rows="2" class="form-input" placeholder="Motivo da consulta..."></textarea></div>
+                        <div class="md:col-span-3 flex gap-3">
+                            <button type="submit" class="btn-primary"><i class="fa fa-save"></i> Agendar</button>
+                            <button type="reset" class="btn-ghost">Limpar</button>
+                        </div>
+                    </form>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">📋 Consultas Agendadas</h3>
+                    <div id="listaAgendamentos" class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== REGISTROS ========== -->
+        <section id="registros" class="section">
+            <div class="card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">📝 Registro de Atendimentos</h2>
+                    <div class="flex gap-2">
+                        <button onclick="gerarRelatorioComPrevia('registros')" class="btn-secondary"><i class="fa fa-file-text-o"></i> Relatório</button>
+                        <button onclick="compartilharWhatsApp('registros')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                    </div>
+                </div>
+                <form id="formRegistro" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div><label class="form-label">Paciente *</label><select id="regPaciente" class="form-input" required><option value="">Selecione</option></select></div>
+                        <div><label class="form-label">Data/Hora *</label><input type="datetime-local" id="regData" class="form-input" required></div>
+                        <div><label class="form-label">Tipo *</label><select id="regTipo" class="form-input" required>
+                            <option>Cuidado Básico</option><option>Troca de Fralda</option><option>Tratamento de Feridas</option>
+                            <option>Medicamento</option><option>Acompanhamento</option><option>Sinais Vitais</option>
+                            <option>Necessidade Fisiológica</option><option>Avaliação de Humor</option>
+                            <option>Alimentação</option><option>Exercício</option>
+                        </select></div>
+                    </div>
+                    <div><label class="form-label">Descrição *</label><textarea id="regDescricao" class="form-input" rows="3" required></textarea></div>
+                    <button type="submit" class="btn-success"><i class="fa fa-save"></i> Registrar</button>
+                </form>
+                <div class="mt-8">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">📋 Histórico</h3>
+                    <div id="listaRegistros" class="space-y-3 max-h-80 overflow-y-auto scrollbar-thin"><p class="text-gray-400 text-center">Nenhum registro</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== RELATÓRIOS ========== -->
+        <section id="relatorios" class="section">
+            <div class="card p-6">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">📊 Relatórios e Controle</h2>
+                    <button onclick="compartilharWhatsApp('relatorios')" class="btn-whatsapp"><i class="fa fa-whatsapp"></i> Compartilhar</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button onclick="gerarRelatorioComPrevia('pacientes')" class="p-5 bg-gradient-to-br from-pink-400 to-red-400 text-white rounded-2xl btn-hover text-center shadow-md hover:shadow-xl transition"><i class="fa fa-list-alt text-3xl mb-2"></i><p class="font-medium">Pacientes</p></button>
+                    <button onclick="gerarRelatorioComPrevia('saude')" class="p-5 bg-gradient-to-br from-blue-400 to-cyan-400 text-white rounded-2xl btn-hover text-center shadow-md hover:shadow-xl transition"><i class="fa fa-heartbeat text-3xl mb-2"></i><p class="font-medium">Saúde</p></button>
+                    <button onclick="gerarRelatorioComPrevia('cuidados')" class="p-5 bg-gradient-to-br from-purple-400 to-pink-400 text-white rounded-2xl btn-hover text-center shadow-md hover:shadow-xl transition"><i class="fa fa-calendar-check-o text-3xl mb-2"></i><p class="font-medium">Cuidados</p></button>
+                    <button onclick="gerarRelatorioComPrevia('medicamentos')" class="p-5 bg-gradient-to-br from-green-400 to-emerald-400 text-white rounded-2xl btn-hover text-center shadow-md hover:shadow-xl transition"><i class="fa fa-pills text-3xl mb-2"></i><p class="font-medium">Medicamentos</p></button>
+                    <button onclick="gerarRelatorioComPrevia('agendamentos')" class="p-5 bg-gradient-to-br from-cyan-400 to-blue-400 text-white rounded-2xl btn-hover text-center shadow-md hover:shadow-xl transition"><i class="fa fa-calendar-check-o text-3xl mb-2"></i><p class="font-medium">Agendamentos</p></button>
+                    <button onclick="gerarRelatorioComPrevia('completo')" class="p-5 bg-gradient-to-br from-indigo-400 to-purple-400 text-white rounded-2xl btn-hover text-center shadow-md hover:shadow-xl transition md:col-span-3"><i class="fa fa-file-text-o text-3xl mb-2"></i><p class="font-medium">Relatório Completo</p></button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white p-4 text-center mt-12">
+        <p>© 2026 Gestão PCD Pro - Cuidados Especializados</p>
+    </footer>
+
+    <script>
+        // ======================= BANCO DE DADOS =======================
+        let pacientes = JSON.parse(localStorage.getItem('pacientesPCD') || '[]');
+        let cuidadores = JSON.parse(localStorage.getItem('cuidadoresPCD') || '[]');
+        let registros = JSON.parse(localStorage.getItem('registrosPCD') || '[]');
+        let dadosSaude = JSON.parse(localStorage.getItem('saudePCD') || '{}');
+        let planosCuidados = JSON.parse(localStorage.getItem('cuidadosPCD') || '{}');
+        let atividades = JSON.parse(localStorage.getItem('atividadesPCD') || '{}');
+        let medicamentos = JSON.parse(localStorage.getItem('medicamentosPCD') || '{}');
+        let checklist = JSON.parse(localStorage.getItem('checklistPCD') || '{}');
+        let agendamentos = JSON.parse(localStorage.getItem('agendamentosPCD') || '[]');
+
+        // ======================= TOAST =======================
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `toast toast-${type} show`;
+            clearTimeout(t._timeout);
+            t._timeout = setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        // ======================= SALVAR =======================
+        function salvarDados() {
+            localStorage.setItem('pacientesPCD', JSON.stringify(pacientes));
+            localStorage.setItem('cuidadoresPCD', JSON.stringify(cuidadores));
+            localStorage.setItem('registrosPCD', JSON.stringify(registros));
+            localStorage.setItem('saudePCD', JSON.stringify(dadosSaude));
+            localStorage.setItem('cuidadosPCD', JSON.stringify(planosCuidados));
+            localStorage.setItem('atividadesPCD', JSON.stringify(atividades));
+            localStorage.setItem('medicamentosPCD', JSON.stringify(medicamentos));
+            localStorage.setItem('checklistPCD', JSON.stringify(checklist));
+            localStorage.setItem('agendamentosPCD', JSON.stringify(agendamentos));
+            atualizarTudo();
+        }
+
+        // ======================= ATUALIZAÇÃO GERAL =======================
+        function atualizarTudo() {
+            atualizarListaPacientes();
+            atualizarListaCuidadores();
+            atualizarSelects();
+            atualizarRegistros();
+            atualizarPainel();
+            atualizarUltimosRegistros();
+            atualizarResumoDiario();
+            atualizarPlantaoHoje();
+            atualizarResumoHoje();
+            atualizarResumosCadastros();
+            atualizarAgendamentos();
+            atualizarProximasConsultas();
+        }
+
+        // ======================= MODAL RELATÓRIO =======================
+        let relatorioAtual = '';
+
+        function abrirModal(conteudo) {
+            relatorioAtual = conteudo;
+            document.getElementById('conteudoRelatorio').innerHTML = `<pre>${conteudo}</pre>`;
+            document.getElementById('modalRelatorio').classList.add('active');
+        }
+
+        function fecharModal() {
+            document.getElementById('modalRelatorio').classList.remove('active');
+        }
+
+        function enviarRelatorioWhatsApp() {
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(relatorioAtual)}`, '_blank');
+        }
+
+        function baixarRelatorioTXT() {
+            const blob = new Blob([relatorioAtual], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `relatorio_${new Date().toISOString().slice(0,10)}.txt`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast('Relatório baixado!', 'success');
+        }
+
+        function exportarCSV() {
+            const blob = new Blob([relatorioAtual], { type: 'text/csv;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `relatorio_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast('CSV exportado!', 'success');
+        }
+
+        // ======================= GERAR RELATÓRIO =======================
+        function gerarRelatorioComPrevia(tipo) {
+            let txt = '';
+            const now = new Date().toLocaleString('pt-BR');
+            switch (tipo) {
+                case 'inicio':
+                    txt = `📊 RESUMO GERAL - ${now}\n\n👥 Pacientes: ${pacientes.length}\n👤 Cuidadores: ${cuidadores.length}\n📝 Registros: ${registros.length}\n📅 Agendamentos: ${agendamentos.length}\n🩹 Feridas: ${pacientes.filter(p=>p.temFeridas==='Sim').length}\n🧻 Fraldas: ${pacientes.filter(p=>p.usoFraldas!=='Não').length}`;
+                    break;
+                case 'pacientes':
+                    txt = `📋 RELATÓRIO DE PACIENTES - ${now}\n\n`;
+                    pacientes.forEach(p => {
+                        const c = cuidadores.find(c => c.id === p.cuidador_id);
+                        txt += `Nome: ${p.nome}\nTipo: ${p.tipo||'---'}\nDeficiência: ${p.deficiencia}\nCuidador: ${c?c.nome:'Nenhum'}\nMassa: ${p.massaMuscular||'Não informado'} ${p.massaObs?'('+p.massaObs+')':''}\n`;
+                        if (p.medidas && p.medidas.length) {
+                            const ult = p.medidas[p.medidas.length-1];
+                            txt += `Medidas: Abd=${ult.abdomen||'---'}, Braço=${ult.braco||'---'}, Antebraço=${ult.antebraco||'---'}, Coxa=${ult.coxa||'---'}, Panturrilha=${ult.panturrilha||'---'}`;
+                            if (ult.outrasNome && ult.outrasValor) txt += `, ${ult.outrasNome}=${ult.outrasValor}`;
+                            txt += '\n';
+                        }
+                        txt += `Cuidados: ${p.cuidadosTexto||'---'}\n---\n`;
+                    });
+                    break;
+                case 'saude':
+                    txt = `🩺 ACOMPANHAMENTO DE SAÚDE - ${now}\n\n`;
+                    for (const id in dadosSaude) {
+                        const p = pacientes.find(x => String(x.id) == id);
+                        if (!p) continue;
+                        txt += `Paciente: ${p.nome}\n`;
+                        if (dadosSaude[id].massa && dadosSaude[id].massa.length) {
+                            const ult = dadosSaude[id].massa[dadosSaude[id].massa.length-1];
+                            txt += `Massa: ${ult.evolucao} - ${ult.obs||'---'}\n`;
+                        }
+                        if (dadosSaude[id].vital && dadosSaude[id].vital.length) {
+                            const ult = dadosSaude[id].vital[dadosSaude[id].vital.length-1];
+                            txt += `Sinais Vitais (${ult.data}): PA=${ult.pressao||'---'}, Temp=${ult.temperatura||'---'}°C, FC=${ult.freqCardiaca||'---'} bpm, Sat=${ult.saturacao||'---'}%, Glicemia=${ult.glicemia||'---'} mg/dL\n`;
+                        }
+                        txt += '---\n';
+                    }
+                    break;
+                case 'cuidados':
+                    txt = `📋 CUIDADOS E CHECKLIST - ${now}\n\n`;
+                    for (const id in checklist) {
+                        const p = pacientes.find(x => String(x.id) == id);
+                        if (!p) continue;
+                        const hoje = new Date().toLocaleDateString('pt-BR');
+                        const ch = checklist[id] || {};
+                        const h = ch[hoje] || {};
+                        txt += `Paciente: ${p.nome}\n`;
+                        txt += `  Banho: ${h.banho?'✅':'❌'}\n  Higiene oral: ${h.higiene_oral?'✅':'❌'}\n  Troca decúbito: ${h.troca_decubito?'✅':'❌'}\n  Movimentação: ${h.movimentacao?'✅':'❌'}\n  Hidratação: ${h.hidratacao?'✅':'❌'}\n  Alimentação assistida: ${h.alimentacao_assistida?'✅':'❌'}\n  Estimulação: ${h.estimulacao?'✅':'❌'}\n  Medicação: ${h.medicacao?'✅':'❌'}\n  Feridas: ${h.feridas?'✅':'❌'}\n---\n`;
+                    }
+                    break;
+                case 'medicamentos':
+                    txt = `💊 RELATÓRIO DE MEDICAMENTOS - ${now}\n\n`;
+                    for (const id in medicamentos) {
+                        const p = pacientes.find(x => String(x.id) == id);
+                        if (!p) continue;
+                        txt += `Paciente: ${p.nome}\n`;
+                        medicamentos[id].forEach(m => {
+                            txt += `  ${m.nome} ${m.dosagem?'('+m.dosagem+')':''} - ${m.horario} - ${m.via} - ${m.frequencia} ${m.obs?'- '+m.obs:''}\n`;
+                        });
+                        txt += '---\n';
+                    }
+                    break;
+                case 'agendamentos':
+                    txt = `📅 RELATÓRIO DE AGENDAMENTOS - ${now}\n\n`;
+                    if (agendamentos.length === 0) { txt += 'Nenhuma consulta agendada.\n'; } else {
+                        agendamentos.forEach(a => {
+                            const p = pacientes.find(x => String(x.id) == a.paciente_id);
+                            txt += `Paciente: ${p?p.nome:'Removido'}\nData: ${a.data} às ${a.hora}\nEspecialidade: ${a.especialidade}\nProfissional: ${a.profissional||'---'}\nObs: ${a.obs||'---'}\n---\n`;
+                        });
+                    }
+                    break;
+                case 'completo':
+                    txt = `📊 RELATÓRIO COMPLETO - ${now}\n\n`;
+                    txt += '=== PACIENTES ===\n';
+                    pacientes.forEach(p => {
+                        const c = cuidadores.find(c => c.id === p.cuidador_id);
+                        txt += `${p.nome} (${p.tipo||'---'}) | Cuidador: ${c?c.nome:'Nenhum'}\n`;
+                    });
+                    txt += '\n=== CUIDADORES ===\n';
+                    cuidadores.forEach(c => { txt += `${c.nome} - ${c.contato} - ${c.turno||'---'} - ${c.especialidade||'---'}\n`; });
+                    txt += '\n=== SAÚDE ===\n';
+                    for (const id in dadosSaude) {
+                        const p = pacientes.find(x => String(x.id) == id);
+                        if (p) {
+                            txt += `${p.nome}: `;
+                            if (dadosSaude[id].massa && dadosSaude[id].massa.length) {
+                                const ult = dadosSaude[id].massa[dadosSaude[id].massa.length-1];
+                                txt += `Massa: ${ult.evolucao} ${ult.obs||''} | `;
+                            }
+                            txt += `Fraldas: ${dadosSaude[id].fraldas||'---'}\n`;
+                            if (dadosSaude[id].feridas && dadosSaude[id].feridas.length) {
+                                txt += '  Feridas: ' + dadosSaude[id].feridas.map(f => `${f.local} (${f.estagio})`).join(', ') + '\n';
+                            }
+                        }
+                    }
+                    txt += '\n=== REGISTROS ===\n';
+                    registros.slice(0, 20).forEach(r => {
+                        const nome = pacientes.find(p => String(p.id) === r.paciente)?.nome || 'Desconhecido';
+                        txt += `${nome} - ${r.data}: ${r.tipo} - ${r.descricao}\n`;
+                    });
+                    txt += '\n=== AGENDAMENTOS ===\n';
+                    agendamentos.forEach(a => {
+                        const p = pacientes.find(x => String(x.id) == a.paciente_id);
+                        txt += `${p?p.nome:'Removido'} - ${a.data} ${a.hora} - ${a.especialidade}\n`;
+                    });
+                    break;
+                default: txt = 'Relatório não disponível.';
+            }
+            abrirModal(txt);
+        }
+
+        // ======================= COMPARTILHAR WHATSAPP =======================
+        function compartilharWhatsApp(pagina) {
+            let texto = '';
+            const now = new Date().toLocaleString('pt-BR');
+            if (pagina === 'inicio') {
+                texto = `📊 RESUMO GESTÃO PCD PRO - ${now}\n\n👥 Pacientes: ${pacientes.length}\n👤 Cuidadores: ${cuidadores.length}\n📝 Registros: ${registros.length}\n📅 Agendamentos: ${agendamentos.length}\n🩹 Feridas: ${pacientes.filter(p=>p.temFeridas==='Sim').length}\n🧻 Fraldas: ${pacientes.filter(p=>p.usoFraldas!=='Não').length}`;
+            } else if (pagina === 'pacientes') {
+                texto = `👥 LISTA DE PACIENTES - ${now}\n\n`;
+                pacientes.forEach(p => {
+                    const c = cuidadores.find(c => c.id === p.cuidador_id);
+                    texto += `Nome: ${p.nome}\nTipo: ${p.tipo||'---'}\nDeficiência: ${p.deficiencia}\nCuidador: ${c?c.nome:'Nenhum'}\n`;
+                });
+            } else if (pagina === 'saude') {
+                texto = `🩺 ACOMPANHAMENTO DE SAÚDE - ${now}\n\n`;
+                for (const id in dadosSaude) {
+                    const p = pacientes.find(x => String(x.id) == id);
+                    if (p) texto += `${p.nome}: ${dadosSaude[id].pesos?.length||0} registros de peso\n`;
+                }
+            } else if (pagina === 'medicamentos') {
+                texto = `💊 MEDICAMENTOS - ${now}\n\n`;
+                let total = 0;
+                for (const id in medicamentos) total += medicamentos[id].length;
+                texto += `Total de medicamentos registrados: ${total}`;
+            } else if (pagina === 'atividades') {
+                texto = `🏃 ATIVIDADES - ${now}\n\n`;
+                let total = 0;
+                for (const id in atividades) {
+                    const at = atividades[id];
+                    total += (at.alimentacao?.length||0) + (at.exercicios?.length||0) + (at.cuidados?.length||0);
+                }
+                texto += `Total de atividades registradas: ${total}`;
+            } else if (pagina === 'cuidados') {
+                texto = `📋 CUIDADOS - ${now}\n\n`;
+                texto += `Checklists registrados: ${Object.keys(checklist).length}`;
+            } else if (pagina === 'agendamentos') {
+                texto = `📅 AGENDAMENTOS - ${now}\n\n`;
+                agendamentos.forEach(a => {
+                    const p = pacientes.find(x => String(x.id) == a.paciente_id);
+                    texto += `${p?p.nome:'Removido'} - ${a.data} ${a.hora} - ${a.especialidade}\n`;
+                });
+            } else if (pagina === 'registros') {
+                texto = `📝 REGISTROS - ${now}\n\n`;
+                registros.slice(0, 10).forEach(r => {
+                    const nome = pacientes.find(p => String(p.id) === r.paciente)?.nome || 'Desconhecido';
+                    texto += `${nome} - ${r.data}: ${r.tipo}\n`;
+                });
+            } else if (pagina === 'relatorios') {
+                texto = `📊 RELATÓRIOS - ${now}\n\n`;
+                texto += `Pacientes: ${pacientes.length}\nCuidadores: ${cuidadores.length}\nRegistros: ${registros.length}\nAgendamentos: ${agendamentos.length}`;
+            } else {
+                texto = `Compartilhamento via WhatsApp - Gestão PCD Pro - ${now}`;
+            }
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
+        }
+
+        // ======================= NAVEGAÇÃO =======================
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(this.dataset.page).classList.add('active');
+                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('menuMobile')?.classList.add('hidden');
+                atualizarTudo();
+            });
+        });
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            document.getElementById('menuMobile').classList.toggle('hidden');
+        });
+
+        // ======================= ATUALIZAR SELECTS =======================
+        function atualizarSelects() {
+            const ids = ['pacienteSaude','regPaciente','pacienteAtividades','pacienteMedicamentos','pacienteCuidadosEspecificos','cuidadorSelect','agendaPaciente'];
+            ids.forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const val = sel.value;
+                sel.innerHTML = '<option value="">Selecione</option>';
+                if (id === 'cuidadorSelect') {
+                    cuidadores.forEach(c => { sel.innerHTML += `<option value="${c.id}">${c.nome}</option>`; });
+                } else if (id === 'agendaPaciente') {
+                    pacientes.forEach(p => { sel.innerHTML += `<option value="${p.id}">${p.nome}</option>`; });
+                } else {
+                    pacientes.forEach(p => { sel.innerHTML += `<option value="${p.id}">${p.nome}</option>`; });
+                }
+                if (val && (id === 'cuidadorSelect' ? cuidadores.some(c => String(c.id) === val) : pacientes.some(p => String(p.id) === val))) {
+                    sel.value = val;
+                }
+            });
+        }
+
+        // ======================= PAINEL =======================
+        function atualizarPainel() {
+            document.getElementById('qtdPacientes').textContent = pacientes.length;
+            document.getElementById('qtdCuidadores').textContent = cuidadores.length;
+            document.getElementById('qtdFeridas').textContent = pacientes.filter(p => p.temFeridas === 'Sim').length;
+            document.getElementById('qtdFraldas').textContent = pacientes.filter(p => p.usoFraldas !== 'Não').length;
+        }
+
+        function atualizarResumosCadastros() {
+            document.getElementById('resumoPacientes').textContent = pacientes.length;
+            document.getElementById('resumoCuidadores').textContent = cuidadores.length;
+            document.getElementById('resumoPCD').textContent = pacientes.filter(p => p.tipo === 'PCD' || p.tipo === 'PCD Cadeirante').length;
+            document.getElementById('resumoIdosos').textContent = pacientes.filter(p => p.tipo === 'Idoso').length;
+            document.getElementById('resumoCadeirantes').textContent = pacientes.filter(p => p.tipo === 'Cadeirante' || p.tipo === 'PCD Cadeirante').length;
+        }
+
+        function atualizarUltimosRegistros() {
+            const container = document.getElementById('ultimosRegistros');
+            const recentes = registros.slice(0, 5);
+            if (recentes.length === 0) { container.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro ainda</p>'; return; }
+            container.innerHTML = recentes.map(r => {
+                const nome = pacientes.find(p => String(p.id) === r.paciente)?.nome || 'Desconhecido';
+                return `<div class="bg-gray-50 p-3 rounded-xl border-l-4 border-pink-500 text-sm">
+                    <div class="flex justify-between"><span class="font-medium">${nome}</span><span class="text-gray-400 text-xs">${r.data}</span></div>
+                    <div class="text-gray-600">${r.tipo}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function atualizarResumoDiario() {
+            const container = document.getElementById('resumoDiario');
+            const hoje = new Date().toLocaleDateString('pt-BR');
+            const hojeRegs = registros.filter(r => r.data && r.data.includes(hoje));
+            if (hojeRegs.length === 0) { container.innerHTML = '<p class="text-gray-400">Nenhum dado registrado hoje.</p>'; return; }
+            let html = '';
+            hojeRegs.forEach(r => {
+                const nome = pacientes.find(p => String(p.id) === r.paciente)?.nome || 'Desconhecido';
+                if (r.tipo.includes('Humor')) html += `<div>😊 ${nome} - Humor: ${r.descricao}</div>`;
+                else if (r.tipo.includes('Necessidade')) html += `<div>🚻 ${nome} - ${r.descricao}</div>`;
+            });
+            container.innerHTML = html || '<p class="text-gray-400">Nenhum registro de humor/necessidade hoje.</p>';
+        }
+
+        function atualizarPlantaoHoje() {
+            const container = document.getElementById('plantaoHoje');
+            const comTurno = cuidadores.filter(c => c.turno && c.turno !== '');
+            if (comTurno.length === 0) { container.innerHTML = '<p class="text-gray-400">Nenhum plantão registrado.</p>'; return; }
+            let html = '';
+            comTurno.forEach(c => {
+                html += `<div class="flex justify-between items-center p-2 bg-gray-50 rounded-xl">
+                    <span><strong>${c.nome}</strong> - ${c.turno}</span>
+                    <span class="text-xs text-gray-500">${c.horario || '---'}</span>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function atualizarResumoHoje() {
+            const hoje = new Date().toLocaleDateString('pt-BR');
+            let alim = 0, exer = 0, cuid = 0, med = 0;
+            for (const id in atividades) {
+                const at = atividades[id];
+                if (at.alimentacao) at.alimentacao.forEach(a => { if (a.data && a.data.includes(hoje)) alim++; });
+                if (at.exercicios) at.exercicios.forEach(e => { if (e.data && e.data.includes(hoje)) exer++; });
+                if (at.cuidados) at.cuidados.forEach(c => { if (c.data && c.data.includes(hoje)) cuid++; });
+            }
+            for (const id in medicamentos) {
+                if (medicamentos[id]) medicamentos[id].forEach(m => { if (m.data && m.data.includes(hoje)) med++; });
+            }
+            document.getElementById('resumoAlimentacao').textContent = alim;
+            document.getElementById('resumoExercicios').textContent = exer;
+            document.getElementById('resumoCuidados').textContent = cuid;
+            document.getElementById('resumoMedicamentos').textContent = med;
+        }
+
+        function atualizarProximasConsultas() {
+            const container = document.getElementById('proximasConsultas');
+            const hoje = new Date().toISOString().slice(0,10);
+            const proximas = agendamentos.filter(a => a.data >= hoje).sort((a,b) => a.data.localeCompare(b.data) || a.hora.localeCompare(b.hora)).slice(0,5);
+            if (proximas.length === 0) { container.innerHTML = '<p class="text-gray-400">Nenhuma consulta agendada.</p>'; return; }
+            let html = '';
+            proximas.forEach(a => {
+                const p = pacientes.find(x => String(x.id) == a.paciente_id);
+                html += `<div class="flex justify-between items-center p-2 bg-blue-50 rounded-xl text-sm">
+                    <span><strong>${p ? p.nome : 'Removido'}</strong><br><span class="text-xs">${a.data} ${a.hora} - ${a.especialidade}</span></span>
+                    <span class="text-xs text-gray-500">${a.profissional || '---'}</span>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // ======================= PACIENTES =======================
+        document.getElementById('btnNovoPaciente').addEventListener('click', () => {
+            document.getElementById('formPaciente').classList.remove('hidden');
+            document.getElementById('formCadPaciente').reset();
+            document.getElementById('idPaciente').value = '';
+            atualizarSelects();
+        });
+        document.getElementById('btnCancelarPaciente').addEventListener('click', () => {
+            document.getElementById('formPaciente').classList.add('hidden');
+        });
+
+        document.getElementById('formCadPaciente').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('idPaciente').value || Date.now();
+            const medidas = {
+                abdomen: parseFloat(document.getElementById('abdomen').value) || null,
+                braco: parseFloat(document.getElementById('braco').value) || null,
+                antebraco: parseFloat(document.getElementById('antebraco').value) || null,
+                coxa: parseFloat(document.getElementById('coxa').value) || null,
+                panturrilha: parseFloat(document.getElementById('panturrilha').value) || null,
+                outrasNome: document.getElementById('outrasNome').value.trim() || null,
+                outrasValor: parseFloat(document.getElementById('outrasValor').value) || null
+            };
+            const paciente = {
+                id: Number(id),
+                nome: document.getElementById('nome').value,
+                nascimento: document.getElementById('nascimento').value,
+                tipo: document.getElementById('tipo').value,
+                deficiencia: document.getElementById('deficiencia').value,
+                dependencia: document.getElementById('dependencia').value,
+                cuidador_id: document.getElementById('cuidadorSelect').value || null,
+                peso: document.getElementById('peso').value,
+                massaMuscular: document.getElementById('massaMuscular').value,
+                massaObs: document.getElementById('massaObs').value.trim(),
+                usoFraldas: document.getElementById('usoFraldas').value,
+                temFeridas: document.getElementById('temFeridas').value,
+                patologias: document.getElementById('patologias').value,
+                humorPadrao: document.getElementById('humorPadrao').value,
+                cuidadosTexto: document.getElementById('cuidadosTexto').value.trim(),
+                observacoes: document.getElementById('observacoes').value,
+                medidas: []
+            };
+            const idx = pacientes.findIndex(p => p.id === paciente.id);
+            if (idx >= 0) {
+                paciente.medidas = pacientes[idx].medidas || [];
+                if (medidas.abdomen || medidas.braco || medidas.antebraco || medidas.coxa || medidas.panturrilha || medidas.outrasValor) {
+                    paciente.medidas.push({ data: new Date().toLocaleDateString('pt-BR'), ...medidas });
+                }
+                pacientes[idx] = paciente;
+            } else {
+                if (medidas.abdomen || medidas.braco || medidas.antebraco || medidas.coxa || medidas.panturrilha || medidas.outrasValor) {
+                    paciente.medidas = [{ data: new Date().toLocaleDateString('pt-BR'), ...medidas }];
+                } else { paciente.medidas = []; }
+                pacientes.push(paciente);
+            }
+            salvarDados();
+            document.getElementById('formPaciente').classList.add('hidden');
+            showToast('Paciente salvo!', 'success');
+        });
+
+        window.editarPaciente = function(id) {
+            const p = pacientes.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('idPaciente').value = p.id;
+            document.getElementById('nome').value = p.nome;
+            document.getElementById('nascimento').value = p.nascimento;
+            document.getElementById('tipo').value = p.tipo || '';
+            document.getElementById('deficiencia').value = p.deficiencia;
+            document.getElementById('dependencia').value = p.dependencia;
+            document.getElementById('cuidadorSelect').value = p.cuidador_id || '';
+            document.getElementById('peso').value = p.peso || '';
+            document.getElementById('massaMuscular').value = p.massaMuscular || 'Não informado';
+            document.getElementById('massaObs').value = p.massaObs || '';
+            document.getElementById('usoFraldas').value = p.usoFraldas;
+            document.getElementById('temFeridas').value = p.temFeridas;
+            document.getElementById('patologias').value = p.patologias || '';
+            document.getElementById('humorPadrao').value = p.humorPadrao || 'neutro';
+            document.getElementById('cuidadosTexto').value = p.cuidadosTexto || '';
+            document.getElementById('observacoes').value = p.observacoes || '';
+            if (p.medidas && p.medidas.length) {
+                const ult = p.medidas[p.medidas.length-1];
+                document.getElementById('abdomen').value = ult.abdomen || '';
+                document.getElementById('braco').value = ult.braco || '';
+                document.getElementById('antebraco').value = ult.antebraco || '';
+                document.getElementById('coxa').value = ult.coxa || '';
+                document.getElementById('panturrilha').value = ult.panturrilha || '';
+                document.getElementById('outrasNome').value = ult.outrasNome || '';
+                document.getElementById('outrasValor').value = ult.outrasValor || '';
+            }
+            document.getElementById('formPaciente').classList.remove('hidden');
+            atualizarSelects();
+        };
+
+        window.excluirPaciente = function(id) {
+            if (!confirm('Excluir este paciente?')) return;
+            pacientes = pacientes.filter(p => p.id !== id);
+            delete dadosSaude[id];
+            delete planosCuidados[id];
+            delete atividades[id];
+            delete medicamentos[id];
+            delete checklist[id];
+            agendamentos = agendamentos.filter(a => a.paciente_id != id);
+            salvarDados();
+            showToast('Paciente excluído.', 'info');
+        };
+
+        document.getElementById('buscaPaciente').addEventListener('input', function() {
+            const termo = this.value.toLowerCase();
+            document.querySelectorAll('#listaPacientes tr').forEach(tr => {
+                tr.style.display = tr.textContent.toLowerCase().includes(termo) ? '' : 'none';
+            });
+        });
+
+        // ======================= CUIDADORES =======================
+        document.getElementById('btnNovoCuidador').addEventListener('click', () => {
+            document.getElementById('formCuidador').classList.remove('hidden');
+            document.getElementById('formCadCuidador').reset();
+            document.getElementById('idCuidador').value = '';
+        });
+        document.getElementById('btnCancelarCuidador').addEventListener('click', () => {
+            document.getElementById('formCuidador').classList.add('hidden');
+        });
+
+        document.getElementById('formCadCuidador').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('idCuidador').value || Date.now();
+            const cuidador = {
+                id: Number(id),
+                nome: document.getElementById('nomeCuidador').value,
+                contato: document.getElementById('contatoCuidador').value,
+                turno: document.getElementById('turnoCuidador').value,
+                horario: document.getElementById('horarioCuidador').value.trim(),
+                especialidade: document.getElementById('especialidadeCuidador').value,
+                obs: document.getElementById('obsCuidador').value.trim()
+            };
+            const idx = cuidadores.findIndex(c => c.id === cuidador.id);
+            if (idx >= 0) cuidadores[idx] = cuidador;
+            else cuidadores.push(cuidador);
+            salvarDados();
+            document.getElementById('formCuidador').classList.add('hidden');
+            showToast('Cuidador salvo!', 'success');
+        });
+
+        window.editarCuidador = function(id) {
+            const c = cuidadores.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('idCuidador').value = c.id;
+            document.getElementById('nomeCuidador').value = c.nome;
+            document.getElementById('contatoCuidador').value = c.contato;
+            document.getElementById('turnoCuidador').value = c.turno || '';
+            document.getElementById('horarioCuidador').value = c.horario || '';
+            document.getElementById('especialidadeCuidador').value = c.especialidade || '';
+            document.getElementById('obsCuidador').value = c.obs || '';
+            document.getElementById('formCuidador').classList.remove('hidden');
+        };
+
+        window.excluirCuidador = function(id) {
+            if (!confirm('Excluir este cuidador?')) return;
+            cuidadores = cuidadores.filter(c => c.id !== id);
+            pacientes.forEach(p => { if (p.cuidador_id === id) p.cuidador_id = null; });
+            salvarDados();
+            showToast('Cuidador excluído.', 'info');
+        };
+
+        document.getElementById('buscaCuidador').addEventListener('input', function() {
+            const termo = this.value.toLowerCase();
+            document.querySelectorAll('#listaCuidadores tr').forEach(tr => {
+                tr.style.display = tr.textContent.toLowerCase().includes(termo) ? '' : 'none';
+            });
+        });
+
+        function atualizarListaPacientes() {
+            const tbody = document.getElementById('listaPacientes');
+            if (pacientes.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-400 py-4">Nenhum paciente cadastrado</td></tr>'; return; }
+            tbody.innerHTML = pacientes.map(p => {
+                const c = cuidadores.find(c => c.id === p.cuidador_id);
+                return `<tr>
+                    <td class="font-medium">${p.nome}</td>
+                    <td>${p.tipo||'---'}</td>
+                    <td>${p.deficiencia}</td>
+                    <td>${c?c.nome:'Nenhum'}</td>
+                    <td class="text-center">
+                        <button onclick="editarPaciente(${p.id})" class="btn-ghost text-sm p-1"><i class="fa fa-pencil text-amber-500"></i></button>
+                        <button onclick="excluirPaciente(${p.id})" class="btn-ghost text-sm p-1"><i class="fa fa-trash text-red-500"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function atualizarListaCuidadores() {
+            const tbody = document.getElementById('listaCuidadores');
+            if (cuidadores.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-400 py-4">Nenhum cuidador cadastrado</td></tr>'; return; }
+            tbody.innerHTML = cuidadores.map(c => {
+                return `<tr>
+                    <td class="font-medium">${c.nome}</td>
+                    <td>${c.contato}</td>
+                    <td>${c.turno||'---'}</td>
+                    <td>${c.especialidade||'---'}</td>
+                    <td class="text-center">
+                        <button onclick="editarCuidador(${c.id})" class="btn-ghost text-sm p-1"><i class="fa fa-pencil text-amber-500"></i></button>
+                        <button onclick="excluirCuidador(${c.id})" class="btn-ghost text-sm p-1"><i class="fa fa-trash text-red-500"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ======================= SAÚDE =======================
+        document.getElementById('pacienteSaude').addEventListener('change', function() {
+            const id = this.value;
+            if (!id) { document.getElementById('dadosSaude').classList.add('hidden'); return; }
+            document.getElementById('dadosSaude').classList.remove('hidden');
+            if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+            atualizarDadosSaude(id);
+        });
+
+        function atualizarDadosSaude(id) {
+            const d = dadosSaude[id];
+            // Massa
+            const histMassa = document.getElementById('historicoMassa');
+            if (d.massa && d.massa.length) {
+                histMassa.innerHTML = d.massa.slice().reverse().map(m => `<div class="p-1 bg-green-50 rounded text-xs">${m.data} - <strong>${m.evolucao}</strong> ${m.obs?'- '+m.obs:''}</div>`).join('');
+                const ultimo = d.massa[d.massa.length-1];
+                document.getElementById('selectMassa').value = ultimo.evolucao || 'Não informado';
+                document.getElementById('registroMassa').value = ultimo.obs || '';
+            } else {
+                histMassa.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro de massa</p>';
+                document.getElementById('selectMassa').value = 'Não informado';
+                document.getElementById('registroMassa').value = '';
+            }
+            // Medidas
+            const histMedidas = document.getElementById('historicoMedidas');
+            if (d.medidas && d.medidas.length) {
+                histMedidas.innerHTML = d.medidas.slice().reverse().map(m => {
+                    let partes = [];
+                    if (m.abdomen) partes.push(`Abd=${m.abdomen}`);
+                    if (m.braco) partes.push(`Braço=${m.braco}`);
+                    if (m.antebraco) partes.push(`Ant=${m.antebraco}`);
+                    if (m.coxa) partes.push(`Coxa=${m.coxa}`);
+                    if (m.panturrilha) partes.push(`Pant=${m.panturrilha}`);
+                    if (m.outrasNome && m.outrasValor) partes.push(`${m.outrasNome}=${m.outrasValor}`);
+                    return `<div class="p-1 bg-teal-50 rounded text-xs">${m.data} - ${partes.join(' ')||'---'}</div>`;
+                }).join('');
+                const ult = d.medidas[d.medidas.length-1];
+                document.getElementById('medidaAbdomen').value = ult.abdomen || '';
+                document.getElementById('medidaBraco').value = ult.braco || '';
+                document.getElementById('medidaAntebraco').value = ult.antebraco || '';
+                document.getElementById('medidaCoxa').value = ult.coxa || '';
+                document.getElementById('medidaPanturrilha').value = ult.panturrilha || '';
+                document.getElementById('medidaOutrasNome').value = ult.outrasNome || '';
+                document.getElementById('medidaOutrasValor').value = ult.outrasValor || '';
+                // Comparativo mensal
+                const comparativo = document.getElementById('comparativoMensal');
+                const hoje = new Date();
+                const mesAtual = hoje.getMonth();
+                const anoAtual = hoje.getFullYear();
+                const medidasMes = d.medidas.filter(m => {
+                    const data = new Date(m.data.split(' ')[0].split('/').reverse().join('-'));
+                    return data.getMonth() === mesAtual && data.getFullYear() === anoAtual;
+                });
+                if (medidasMes.length >= 2) {
+                    const primeiro = medidasMes[0];
+                    const ultimo = medidasMes[medidasMes.length-1];
+                    const diff = (v1, v2) => v2 !== null && v1 !== null ? (v2 - v1).toFixed(1) : '---';
+                    const campos = ['abdomen','braco','antebraco','coxa','panturrilha'];
+                    let html = '<div class="grid grid-cols-3 gap-1 mt-2">';
+                    campos.forEach(c => {
+                        const p = primeiro[c] !== null ? primeiro[c] : '---';
+                        const u = ultimo[c] !== null ? ultimo[c] : '---';
+                        const d = diff(primeiro[c], ultimo[c]);
+                        html += `<div><span class="font-medium">${c.charAt(0).toUpperCase()+c.slice(1)}</span> ${p} → ${u} (${d})</div>`;
+                    });
+                    if (ultimo.outrasNome && ultimo.outrasValor) {
+                        html += `<div><span class="font-medium">${ultimo.outrasNome}</span> ${primeiro.outrasValor||'---'} → ${ultimo.outrasValor} (${diff(primeiro.outrasValor, ultimo.outrasValor)})</div>`;
+                    }
+                    html += '</div>';
+                    comparativo.innerHTML = html;
+                } else {
+                    comparativo.innerHTML = 'Registre pelo menos duas medidas no mês para ver o comparativo.';
+                }
+            } else {
+                histMedidas.innerHTML = '<p class="text-gray-400 text-sm">Nenhuma medida registrada</p>';
+                document.getElementById('comparativoMensal').innerHTML = 'Registre medidas para ver o comparativo mensal.';
+            }
+            // Peso
+            const histPeso = document.getElementById('historicoPeso');
+            if (d.pesos && d.pesos.length) {
+                histPeso.innerHTML = d.pesos.map((p, index) => `<div class="peso-item"><span>${p.data} - <strong>${p.peso} kg</strong></span><span class="btn-excluir-peso" onclick="excluirPeso('${id}', ${index})">✕</span></div>`).join('');
+            } else {
+                histPeso.innerHTML = '<p class="text-gray-400 text-sm">Nenhum peso registrado</p>';
+            }
+            // Feridas
+            const histFeridas = document.getElementById('historicoFeridas');
+            if (d.feridas && d.feridas.length) {
+                histFeridas.innerHTML = d.feridas.slice().reverse().map(f => `<div class="p-1 bg-amber-50 rounded text-xs">${f.data} - ${f.local} (${f.tamanho}) - ${f.estagio} - ${f.descricao}</div>`).join('');
+            } else {
+                histFeridas.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro de ferida</p>';
+            }
+            // Necessidades
+            const histNeed = document.getElementById('historicoNecessidades');
+            if (d.necessidades && d.necessidades.length) {
+                histNeed.innerHTML = d.necessidades.slice().reverse().map(n => `<div class="p-1 bg-pink-50 rounded text-xs">${n.data} - ${n.tipo}</div>`).join('');
+            } else {
+                histNeed.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro</p>';
+            }
+            // Humor
+            const histHumor = document.getElementById('historicoHumor');
+            if (d.humor && d.humor.length) {
+                const emojis = { alegre:'😊', neutro:'😐', triste:'😢', irritado:'😠', ansioso:'😰' };
+                histHumor.innerHTML = d.humor.slice().reverse().map(h => `<div class="p-1 bg-indigo-50 rounded text-xs">${h.data} - ${emojis[h.humor]||h.humor}</div>`).join('');
+            } else {
+                histHumor.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro</p>';
+            }
+            document.getElementById('registroFraldas').value = d.fraldas || '';
+            const histVital = document.getElementById('historicoVital');
+            if (d.vital && d.vital.length) {
+                histVital.innerHTML = d.vital.slice().reverse().map(v => `<div class="p-1 bg-red-50 rounded text-xs">${v.data} - PA:${v.pressao||'---'} Temp:${v.temperatura||'---'}°C FC:${v.freqCardiaca||'---'} Sat:${v.saturacao||'---'}% Glic:${v.glicemia||'---'} ${v.obs||''}</div>`).join('');
+            } else {
+                histVital.innerHTML = '<p class="text-gray-400 text-sm">Nenhum sinal vital registrado</p>';
+            }
+        }
+
+        function excluirPeso(pacienteId, index) {
+            if (!confirm('Excluir este registro de peso?')) return;
+            if (dadosSaude[pacienteId] && dadosSaude[pacienteId].pesos) {
+                dadosSaude[pacienteId].pesos.splice(index, 1);
+                salvarDados();
+                atualizarDadosSaude(pacienteId);
+                showToast('Peso excluído!', 'info');
+            }
+        }
+
+        document.getElementById('addPeso').addEventListener('click', () => {
+            const id = document.getElementById('pacienteSaude').value;
+            const peso = document.getElementById('novoPeso').value;
+            if (!id || !peso) return showToast('Informe o peso', 'error');
+            if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+            dadosSaude[id].pesos.push({ data: new Date().toLocaleDateString('pt-BR'), peso });
+            salvarDados();
+            atualizarDadosSaude(id);
+            document.getElementById('novoPeso').value = '';
+            showToast('Peso adicionado!', 'success');
+        });
+
+        document.getElementById('salvarMassa').addEventListener('click', () => {
+            const id = document.getElementById('pacienteSaude').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+            const evolucao = document.getElementById('selectMassa').value;
+            const obs = document.getElementById('registroMassa').value.trim();
+            dadosSaude[id].massa.push({ data: new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR'), evolucao, obs });
+            const paciente = pacientes.find(p => String(p.id) === id);
+            if (paciente) { paciente.massaMuscular = evolucao; paciente.massaObs = obs; atualizarListaPacientes(); }
+            salvarDados();
+            atualizarDadosSaude(id);
+            showToast('Massa registrada!', 'success');
+        });
+
+        document.getElementById('salvarMedidas').addEventListener('click', () => {
+            const id = document.getElementById('pacienteSaude').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+            const medidas = {
+                abdomen: parseFloat(document.getElementById('medidaAbdomen').value) || null,
+                braco: parseFloat(document.getElementById('medidaBraco').value) || null,
+                antebraco: parseFloat(document.getElementById('medidaAntebraco').value) || null,
+                coxa: parseFloat(document.getElementById('medidaCoxa').value) || null,
+                panturrilha: parseFloat(document.getElementById('medidaPanturrilha').value) || null,
+                outrasNome: document.getElementById('medidaOutrasNome').value.trim() || null,
+                outrasValor: parseFloat(document.getElementById('medidaOutrasValor').value) || null
+            };
+            if (!medidas.abdomen && !medidas.braco && !medidas.antebraco && !medidas.coxa && !medidas.panturrilha && !medidas.outrasValor) {
+                return showToast('Preencha pelo menos uma medida!', 'error');
+            }
+            dadosSaude[id].medidas.push({ data: new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR'), ...medidas });
+            const paciente = pacientes.find(p => String(p.id) === id);
+            if (paciente) {
+                if (!paciente.medidas) paciente.medidas = [];
+                paciente.medidas.push({ data: new Date().toLocaleDateString('pt-BR'), ...medidas });
+                atualizarListaPacientes();
+            }
+            salvarDados();
+            atualizarDadosSaude(id);
+            showToast('Medidas salvas!', 'success');
+        });
+
+        document.getElementById('salvarFeridas').addEventListener('click', () => {
+            const id = document.getElementById('pacienteSaude').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+            dadosSaude[id].feridas.push({
+                data: new Date().toLocaleDateString('pt-BR'),
+                local: document.getElementById('feridaLocal').value || 'Não informado',
+                tamanho: document.getElementById('feridaTamanho').value || '---',
+                estagio: document.getElementById('feridaEstagio').value || '---',
+                descricao: document.getElementById('registroFeridas').value
+            });
+            salvarDados();
+            atualizarDadosSaude(id);
+            document.getElementById('feridaLocal').value = '';
+            document.getElementById('feridaTamanho').value = '';
+            document.getElementById('feridaEstagio').value = '';
+            document.getElementById('registroFeridas').value = '';
+            showToast('Ferida registrada!', 'success');
+        });
+
+        document.getElementById('salvarFraldas').addEventListener('click', () => {
+            const id = document.getElementById('pacienteSaude').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+            dadosSaude[id].fraldas = document.getElementById('registroFraldas').value;
+            salvarDados();
+            showToast('Fraldas salvas!', 'success');
+        });
+
+        document.querySelectorAll('.btn-need').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = document.getElementById('pacienteSaude').value;
+                if (!id) return showToast('Selecione um paciente', 'error');
+                if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+                const tipo = this.dataset.need;
+                const desc = tipo === 'evacuacao' ? 'Evacuação' : tipo === 'miccao' ? 'Micção' : 'Ambos';
+                dadosSaude[id].necessidades.push({ data: new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR'), tipo: desc });
+                salvarDados();
+                atualizarDadosSaude(id);
+                showToast(`Necessidade: ${desc}`, 'success');
+                registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Necessidade Fisiológica', descricao: `${desc}` });
+                salvarDados();
+                atualizarUltimosRegistros();
+                atualizarResumoDiario();
+            });
+        });
+
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = document.getElementById('pacienteSaude').value;
+                if (!id) return showToast('Selecione um paciente', 'error');
+                if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+                const humor = this.dataset.mood;
+                dadosSaude[id].humor.push({ data: new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR'), humor });
+                salvarDados();
+                atualizarDadosSaude(id);
+                const emojis = { alegre:'😊', neutro:'😐', triste:'😢', irritado:'😠', ansioso:'😰' };
+                showToast(`Humor: ${emojis[humor]}`, 'success');
+                registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Avaliação de Humor', descricao: `Humor: ${emojis[humor]} (${humor})` });
+                salvarDados();
+                atualizarUltimosRegistros();
+                atualizarResumoDiario();
+            });
+        });
+
+        document.getElementById('salvarVital').addEventListener('click', () => {
+            const id = document.getElementById('pacienteSaude').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!dadosSaude[id]) dadosSaude[id] = { pesos: [], massa: [], medidas: [], feridas: [], fraldas: '', necessidades: [], humor: [], vital: [] };
+            const pressao = document.getElementById('pressao').value.trim();
+            const temperatura = parseFloat(document.getElementById('temperatura').value);
+            const freqCardiaca = parseInt(document.getElementById('freqCardiaca').value);
+            const saturacao = parseInt(document.getElementById('saturacao').value);
+            const glicemia = parseInt(document.getElementById('glicemia').value);
+            const data = document.getElementById('vitalData').value;
+            const obs = document.getElementById('vitalObs').value.trim();
+            if (!data) return showToast('Informe a data/hora', 'error');
+            if (!pressao && !temperatura && !freqCardiaca && !saturacao && !glicemia) {
+                return showToast('Preencha pelo menos um sinal vital', 'error');
+            }
+            dadosSaude[id].vital.push({ data: new Date(data).toLocaleString('pt-BR'), pressao, temperatura, freqCardiaca, saturacao, glicemia, obs });
+            salvarDados();
+            atualizarDadosSaude(id);
+            document.getElementById('pressao').value = '';
+            document.getElementById('temperatura').value = '';
+            document.getElementById('freqCardiaca').value = '';
+            document.getElementById('saturacao').value = '';
+            document.getElementById('glicemia').value = '';
+            document.getElementById('vitalData').value = '';
+            document.getElementById('vitalObs').value = '';
+            showToast('Sinais vitais registrados!', 'success');
+            registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Sinais Vitais', descricao: `PA:${pressao||'---'} Temp:${temperatura||'---'}°C FC:${freqCardiaca||'---'} Sat:${saturacao||'---'}% Glic:${glicemia||'---'} ${obs||''}` });
+            salvarDados();
+            atualizarUltimosRegistros();
+        });
+
+        // ======================= MEDICAMENTOS =======================
+        document.getElementById('pacienteMedicamentos').addEventListener('change', function() {
+            const id = this.value;
+            if (!id) { document.getElementById('dadosMedicamentos').classList.add('hidden'); return; }
+            document.getElementById('dadosMedicamentos').classList.remove('hidden');
+            if (!medicamentos[id]) medicamentos[id] = [];
+            atualizarDadosMedicamentos(id);
+        });
+
+        function atualizarDadosMedicamentos(id) {
+            const meds = medicamentos[id] || [];
+            const container = document.getElementById('historicoMedicamentos');
+            if (meds.length === 0) { container.innerHTML = '<p class="text-gray-400 text-sm">Nenhum medicamento registrado</p>'; return; }
+            container.innerHTML = meds.slice().reverse().map((m, idx) => {
+                const i = meds.length - 1 - idx;
+                return `<div class="flex justify-between items-center p-1 bg-blue-50 rounded text-xs">
+                    <span>${m.data||'---'} - ${m.nome} ${m.dosagem||''} ${m.horario} - ${m.via} (${m.frequencia}) ${m.obs||''}</span>
+                    <span class="text-red-500 cursor-pointer hover:scale-110 transition" onclick="excluirMedicamento('${id}', ${i})">✕</span>
+                </div>`;
+            }).join('');
+        }
+
+        function excluirMedicamento(pacienteId, index) {
+            if (!confirm('Excluir este medicamento?')) return;
+            if (medicamentos[pacienteId] && medicamentos[pacienteId][index]) {
+                medicamentos[pacienteId].splice(index, 1);
+                if (medicamentos[pacienteId].length === 0) delete medicamentos[pacienteId];
+                salvarDados();
+                atualizarDadosMedicamentos(pacienteId);
+                showToast('Medicamento excluído!', 'info');
+            }
+        }
+
+        document.getElementById('salvarMedicamento').addEventListener('click', () => {
+            const id = document.getElementById('pacienteMedicamentos').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!medicamentos[id]) medicamentos[id] = [];
+            const nome = document.getElementById('medNome').value.trim();
+            const dosagem = document.getElementById('medDosagem').value.trim();
+            const horario = document.getElementById('medHorario').value;
+            const via = document.getElementById('medVia').value;
+            const frequencia = document.getElementById('medFrequencia').value;
+            const data = document.getElementById('medData').value;
+            const obs = document.getElementById('medObs').value.trim();
+            if (!nome || !horario || !data) return showToast('Preencha nome, horário e data', 'error');
+            medicamentos[id].push({ nome, dosagem, horario, via, frequencia, data, obs });
+            salvarDados();
+            atualizarDadosMedicamentos(id);
+            document.getElementById('medNome').value = '';
+            document.getElementById('medDosagem').value = '';
+            document.getElementById('medHorario').value = '';
+            document.getElementById('medData').value = '';
+            document.getElementById('medObs').value = '';
+            showToast('Medicamento registrado!', 'success');
+            registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Medicamento', descricao: `${nome} ${dosagem} - ${horario} (${via}) ${obs||''}` });
+            salvarDados();
+            atualizarUltimosRegistros();
+            atualizarResumoHoje();
+        });
+
+        // ======================= ATIVIDADES =======================
+        document.getElementById('pacienteAtividades').addEventListener('change', function() {
+            const id = this.value;
+            if (!id) { document.getElementById('dadosAtividades').classList.add('hidden'); return; }
+            document.getElementById('dadosAtividades').classList.remove('hidden');
+            if (!atividades[id]) atividades[id] = { alimentacao: [], exercicios: [], cuidados: [] };
+            atualizarDadosAtividades(id);
+        });
+
+        function atualizarDadosAtividades(id) {
+            const at = atividades[id] || { alimentacao: [], exercicios: [], cuidados: [] };
+            const histAlim = document.getElementById('historicoAlimentacao');
+            if (at.alimentacao.length) {
+                histAlim.innerHTML = at.alimentacao.slice().reverse().map((a, idx) => {
+                    const i = at.alimentacao.length - 1 - idx;
+                    return `<div class="flex justify-between items-center p-1 bg-blue-50 rounded text-xs">
+                        <span>${a.data} - ${a.refeicao} (${a.hora}) - ${a.obs||'---'}</span>
+                        <span class="text-red-500 cursor-pointer hover:scale-110 transition" onclick="excluirAtividade('${id}','alimentacao',${i})">✕</span>
+                    </div>`;
+                }).join('');
+            } else {
+                histAlim.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro</p>';
+            }
+            const histExer = document.getElementById('historicoExercicios');
+            if (at.exercicios.length) {
+                histExer.innerHTML = at.exercicios.slice().reverse().map((e, idx) => {
+                    const i = at.exercicios.length - 1 - idx;
+                    return `<div class="flex justify-between items-center p-1 bg-green-50 rounded text-xs">
+                        <span>${e.data} - ${e.tipo} (${e.hora}) ${e.duracao?e.duracao+'min':''} - ${e.obs||'---'}</span>
+                        <span class="text-red-500 cursor-pointer hover:scale-110 transition" onclick="excluirAtividade('${id}','exercicios',${i})">✕</span>
+                    </div>`;
+                }).join('');
+            } else {
+                histExer.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro</p>';
+            }
+            const histCuid = document.getElementById('historicoCuidados');
+            if (at.cuidados.length) {
+                histCuid.innerHTML = at.cuidados.slice().reverse().map((c, idx) => {
+                    const i = at.cuidados.length - 1 - idx;
+                    return `<div class="flex justify-between items-center p-1 bg-purple-50 rounded text-xs">
+                        <span>${c.data} - ${c.tipo} (${c.hora}) - ${c.obs||'---'}</span>
+                        <span class="text-red-500 cursor-pointer hover:scale-110 transition" onclick="excluirAtividade('${id}','cuidados',${i})">✕</span>
+                    </div>`;
+                }).join('');
+            } else {
+                histCuid.innerHTML = '<p class="text-gray-400 text-sm">Nenhum registro</p>';
+            }
+        }
+
+        function excluirAtividade(pacienteId, tipo, index) {
+            if (!confirm('Excluir este registro?')) return;
+            if (atividades[pacienteId] && atividades[pacienteId][tipo] && atividades[pacienteId][tipo][index]) {
+                atividades[pacienteId][tipo].splice(index, 1);
+                if (atividades[pacienteId].alimentacao.length === 0 &&
+                    atividades[pacienteId].exercicios.length === 0 &&
+                    atividades[pacienteId].cuidados.length === 0) {
+                    delete atividades[pacienteId];
+                }
+                salvarDados();
+                atualizarDadosAtividades(pacienteId);
+                showToast('Registro excluído!', 'info');
+            }
+        }
+
+        document.getElementById('salvarAlimentacao').addEventListener('click', () => {
+            const id = document.getElementById('pacienteAtividades').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!atividades[id]) atividades[id] = { alimentacao: [], exercicios: [], cuidados: [] };
+            const refeicao = document.getElementById('refeicaoTipo').value;
+            const hora = document.getElementById('alimentacaoHora').value;
+            const obs = document.getElementById('alimentacaoObs').value.trim();
+            if (!hora) return showToast('Informe o horário', 'error');
+            atividades[id].alimentacao.push({ data: new Date().toLocaleDateString('pt-BR'), refeicao, hora, obs });
+            salvarDados();
+            atualizarDadosAtividades(id);
+            document.getElementById('alimentacaoHora').value = '';
+            document.getElementById('alimentacaoObs').value = '';
+            showToast('Alimentação registrada!', 'success');
+            registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Alimentação', descricao: `${refeicao} às ${hora} - ${obs||'Sem obs'}` });
+            salvarDados();
+            atualizarUltimosRegistros();
+            atualizarResumoHoje();
+        });
+
+        document.getElementById('salvarExercicio').addEventListener('click', () => {
+            const id = document.getElementById('pacienteAtividades').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!atividades[id]) atividades[id] = { alimentacao: [], exercicios: [], cuidados: [] };
+            const tipo = document.getElementById('exercicioTipo').value;
+            const hora = document.getElementById('exercicioHora').value;
+            const duracao = document.getElementById('exercicioDuracao').value;
+            const obs = document.getElementById('exercicioObs').value.trim();
+            if (!hora) return showToast('Informe o horário', 'error');
+            atividades[id].exercicios.push({ data: new Date().toLocaleDateString('pt-BR'), tipo, hora, duracao, obs });
+            salvarDados();
+            atualizarDadosAtividades(id);
+            document.getElementById('exercicioHora').value = '';
+            document.getElementById('exercicioDuracao').value = '';
+            document.getElementById('exercicioObs').value = '';
+            showToast('Exercício registrado!', 'success');
+            registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Exercício', descricao: `${tipo} às ${hora} - ${duracao}min - ${obs||'Sem obs'}` });
+            salvarDados();
+            atualizarUltimosRegistros();
+            atualizarResumoHoje();
+        });
+
+        document.getElementById('salvarCuidado').addEventListener('click', () => {
+            const id = document.getElementById('pacienteAtividades').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            if (!atividades[id]) atividades[id] = { alimentacao: [], exercicios: [], cuidados: [] };
+            const tipo = document.getElementById('cuidadoTipo').value;
+            const hora = document.getElementById('cuidadoHora').value;
+            const obs = document.getElementById('cuidadoObs').value.trim();
+            if (!hora) return showToast('Informe o horário', 'error');
+            atividades[id].cuidados.push({ data: new Date().toLocaleDateString('pt-BR'), tipo, hora, obs });
+            salvarDados();
+            atualizarDadosAtividades(id);
+            document.getElementById('cuidadoHora').value = '';
+            document.getElementById('cuidadoObs').value = '';
+            showToast('Cuidado registrado!', 'success');
+            registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Cuidado Realizado', descricao: `${tipo} às ${hora} - ${obs||'Sem obs'}` });
+            salvarDados();
+            atualizarUltimosRegistros();
+            atualizarResumoHoje();
+        });
+
+        // ======================= CUIDADOS ESPECÍFICOS =======================
+        document.getElementById('pacienteCuidadosEspecificos').addEventListener('change', function() {
+            const id = this.value;
+            if (!id) { document.getElementById('dadosCuidadosEspecificos').classList.add('hidden'); return; }
+            document.getElementById('dadosCuidadosEspecificos').classList.remove('hidden');
+            if (!checklist[id]) checklist[id] = {};
+            if (!planosCuidados[id]) planosCuidados[id] = { rotina: '', especificos: '' };
+            document.getElementById('rotinaDiaria').value = planosCuidados[id].rotina || '';
+            document.getElementById('cuidadosEspecificos').value = planosCuidados[id].especificos || '';
+            carregarChecklist(id);
+        });
+
+        function carregarChecklist(id) {
+            const hoje = new Date().toLocaleDateString('pt-BR');
+            const ch = checklist[id] || {};
+            const h = ch[hoje] || {};
+            document.querySelectorAll('.check-cuidado').forEach(cb => {
+                cb.checked = !!h[cb.dataset.id];
+            });
+            const container = document.getElementById('historicoChecklist');
+            const datas = Object.keys(ch).sort().reverse();
+            if (datas.length === 0) { container.innerHTML = '<p class="text-gray-400 text-sm">Nenhum checklist salvo</p>'; return; }
+            let html = '';
+            datas.slice(0, 7).forEach(d => {
+                const itens = ch[d];
+                const total = Object.keys(itens).length;
+                const feitos = Object.values(itens).filter(v => v).length;
+                html += `<div class="p-1 bg-green-50 rounded text-xs">${d} - ${feitos}/${total} itens realizados</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        document.getElementById('salvarChecklist').addEventListener('click', () => {
+            const id = document.getElementById('pacienteCuidadosEspecificos').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            const hoje = new Date().toLocaleDateString('pt-BR');
+            if (!checklist[id]) checklist[id] = {};
+            const itens = {};
+            document.querySelectorAll('.check-cuidado').forEach(cb => {
+                itens[cb.dataset.id] = cb.checked;
+            });
+            checklist[id][hoje] = itens;
+            salvarDados();
+            carregarChecklist(id);
+            showToast('Checklist salvo!', 'success');
+            registros.unshift({ id: Date.now(), paciente: id, data: new Date().toLocaleString('pt-BR'), tipo: 'Checklist Diário', descricao: `Checklist: ${Object.values(itens).filter(v=>v).length} itens realizados.` });
+            salvarDados();
+            atualizarUltimosRegistros();
+        });
+
+        document.getElementById('salvarPlanoCuidados').addEventListener('click', () => {
+            const id = document.getElementById('pacienteCuidadosEspecificos').value;
+            if (!id) return showToast('Selecione um paciente', 'error');
+            planosCuidados[id] = {
+                rotina: document.getElementById('rotinaDiaria').value,
+                especificos: document.getElementById('cuidadosEspecificos').value
+            };
+            salvarDados();
+            showToast('Plano de cuidados salvo!', 'success');
+        });
+
+        // ======================= AGENDAMENTOS =======================
+        function atualizarAgendamentos() {
+            const container = document.getElementById('listaAgendamentos');
+            if (agendamentos.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-sm">Nenhuma consulta agendada.</p>';
+                return;
+            }
+            container.innerHTML = agendamentos.map((a, index) => {
+                const p = pacientes.find(x => String(x.id) == a.paciente_id);
+                return `<div class="flex justify-between items-center p-3 bg-blue-50 rounded-xl border-l-4 border-blue-500">
+                    <div>
+                        <span class="font-medium">${p ? p.nome : 'Removido'}</span>
+                        <span class="text-xs text-gray-500 ml-2">${a.data} ${a.hora}</span>
+                        <div class="text-xs text-gray-600">${a.especialidade} ${a.profissional ? '- '+a.profissional : ''}</div>
+                        ${a.obs ? `<div class="text-xs text-gray-500">${a.obs}</div>` : ''}
+                    </div>
+                    <button onclick="excluirAgendamento(${index})" class="btn-ghost text-sm p-1"><i class="fa fa-trash text-red-500"></i></button>
+                </div>`;
+            }).join('');
+        }
+
+        function excluirAgendamento(index) {
+            if (!confirm('Excluir este agendamento?')) return;
+            agendamentos.splice(index, 1);
+            salvarDados();
+            showToast('Agendamento excluído!', 'info');
+        }
+
+        document.getElementById('formAgendamento').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const paciente_id = document.getElementById('agendaPaciente').value;
+            const data = document.getElementById('agendaData').value;
+            const hora = document.getElementById('agendaHora').value;
+            const especialidade = document.getElementById('agendaEspecialidade').value;
+            const profissional = document.getElementById('agendaProfissional').value.trim();
+            const obs = document.getElementById('agendaObs').value.trim();
+            if (!paciente_id || !data || !hora) return showToast('Preencha paciente, data e hora', 'error');
+            agendamentos.push({ paciente_id, data, hora, especialidade, profissional, obs });
+            salvarDados();
+            document.getElementById('formAgendamento').reset();
+            showToast('Consulta agendada!', 'success');
+        });
+
+        // ======================= REGISTROS =======================
+        document.getElementById('formRegistro').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const paciente = document.getElementById('regPaciente').value;
+            const data = document.getElementById('regData').value;
+            const tipo = document.getElementById('regTipo').value;
+            const descricao = document.getElementById('regDescricao').value.trim();
+            if (!paciente || !data || !descricao) return showToast('Preencha todos os campos', 'error');
+            registros.unshift({ id: Date.now(), paciente, data: new Date(data).toLocaleString('pt-BR'), tipo, descricao });
+            salvarDados();
+            document.getElementById('formRegistro').reset();
+            showToast('Registro adicionado!', 'success');
+        });
+
+        function atualizarRegistros() {
+            const container = document.getElementById('listaRegistros');
+            if (registros.length === 0) { container.innerHTML = '<p class="text-gray-400 text-center">Nenhum registro</p>'; return; }
+            container.innerHTML = registros.map(r => {
+                const nome = pacientes.find(p => String(p.id) === r.paciente)?.nome || 'Desconhecido';
+                return `<div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                    <div class="flex justify-between font-medium"><span>${nome}</span><span class="text-sm text-gray-500">${r.data}</span></div>
+                    <div class="text-sm text-pink-600 font-semibold">${r.tipo}</div>
+                    <p class="mt-1 text-sm">${r.descricao}</p>
+                </div>`;
+            }).join('');
+        }
+
+        // ======================= INICIALIZAÇÃO =======================
+        function init() {
+            document.getElementById('regData').value = new Date().toISOString().slice(0,16);
+            atualizarTudo();
+        }
+        init();
+
+        // Fechar modal ao clicar fora
+        document.getElementById('modalRelatorio').addEventListener('click', function(e) {
+            if (e.target === this) fecharModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') fecharModal();
+        });
+    </script>
+</body>
+</html>
